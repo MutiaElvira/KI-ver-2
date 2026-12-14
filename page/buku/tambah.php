@@ -82,7 +82,7 @@
 								
 								$sql = $koneksi -> query("select * from tb_lokasibuku order by id");
 								while ($data=$sql->fetch_assoc()) {
-									echo "<option value='$data[id].$data[lokasi]'>$data[lokasi]</option>";
+									echo "<option value='" . e($data['id'] . '.' . $data['lokasi']) . "'>" . e($data['lokasi']) . "</option>";
 								}
 								?>
 								</select>

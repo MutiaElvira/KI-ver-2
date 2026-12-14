@@ -45,11 +45,11 @@
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['judul']; ?></td>
-							<td><?php echo $data['nis']; ?></td>
-							<td><?php echo $data['nama']; ?></td>
-							<td><?php echo $data['tanggal_pinjam']; ?></td>
-							<td><?php echo $data['tanggal_kembali']; ?></td>
+							<td><?php echo e($data['judul']); ?></td>
+							<td><?php echo e($data['nis']); ?></td>
+							<td><?php echo e($data['nama']); ?></td>
+							<td><?php echo e($data['tanggal_pinjam']); ?></td>
+							<td><?php echo e($data['tanggal_kembali']); ?></td>
 							<td>
 								<?php 
 								
@@ -78,15 +78,15 @@
 								?>
 								
 							</td>
-							<td><?php echo $data['status']; ?></td>
+							<td><?php echo e($data['status']); ?></td>
 					
 							
 							<td>
 							
 							
-							<a onclick="return confirm('Apakah benar buku ini sudah dikembalikan?')" href="?page=transaksi&aksi=kembali&id=<?php echo $data['id'];?> &judul=<?php echo $data['judul'];?> &lambat=<?php echo $lambat;?> &denda=<?php echo $denda1;?>"  class="btn btn-info"> Kembali </a>
-							<a onclick="return confirm('Apakah batas waktu peminjaman akan diperpanjang?')" href="?page=transaksi&aksi=perpanjang&id=<?php echo $data['id'];?> &judul=<?php echo $data['judul']?> &lambat=<?php echo $lambat ?>&tanggal_kembali=<?php echo $data['tanggal_kembali']?> " class="btn btn-danger"> Perpanjang </a>
-							<a href="?page=transaksi&aksi=hilang&id=<?php echo $data['id'];?> &judul=<?php echo $data['judul'];?> &lambat=<?php echo $lambat;?> &denda=<?php echo $denda1;?>" class="btn btn-primary" >Hilang</a>
+							<a onclick="return confirm('Apakah benar buku ini sudah dikembalikan?')" href="?page=transaksi&aksi=kembali&id=<?php echo e($data['id']);?>"  class="btn btn-info"> Kembali </a>
+							<a onclick="return confirm('Apakah batas waktu peminjaman akan diperpanjang?')" href="?page=transaksi&aksi=perpanjang&id=<?php echo e($data['id']);?>" class="btn btn-danger"> Perpanjang </a>
+							<a href="?page=transaksi&aksi=hilang&id=<?php echo e($data['id']);?>" class="btn btn-primary" >Hilang</a>
 							</td>
 							
 						</td>

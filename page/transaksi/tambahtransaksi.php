@@ -26,7 +26,7 @@ $tanggal_kembali = date("Y-m-d", $tujuh_hari);
 									<?php
 									$sql = $koneksi->query("SELECT * FROM tb_buku ORDER BY id");
 									while ($data = $sql->fetch_assoc()) {
-										echo "<option value='{$data['id']}.{$data['judul']}'>{$data['judul']}</option>";
+										echo "<option value='" . e($data['id'] . '.' . $data['judul']) . "'>" . e($data['judul']) . "</option>";
 									}
 									?>
 								</select>
@@ -41,7 +41,7 @@ $tanggal_kembali = date("Y-m-d", $tujuh_hari);
 									<?php
 									$sql = $koneksi->query("SELECT * FROM tb_anggota ORDER BY nis");
 									while ($data = $sql->fetch_assoc()) {
-										echo "<option value='{$data['nis']}.{$data['nama']}'>{$data['nis']}, {$data['nama']}</option>";
+										echo "<option value='" . e($data['nis'] . '.' . $data['nama']) . "'>" . e($data['nis'] . ', ' . $data['nama']) . "</option>";
 									}
 									?>
 								</select>

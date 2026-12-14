@@ -29,7 +29,7 @@
 							<label for="">Username</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <input type="text" name="username" value="<?php echo $tampil['username']; ?>" class="form-control" />
+                                <input type="text" name="username" value="<?php echo e($tampil['username']); ?>" class="form-control" />
                           	 
 								</div>
                             </div>
@@ -37,7 +37,7 @@
 							<label for="">Nama</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <input type="text" name="nama" value="<?php echo $tampil['nama']; ?>" class="form-control" />
+                                <input type="text" name="nama" value="<?php echo e($tampil['nama']); ?>" class="form-control" />
                                      
 									 
 							</div>
@@ -64,7 +64,7 @@
 							<label for="">Foto</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <img src="img/<?php echo $tampil['foto']; ?> "width="50" height="50"  alt="">
+                                <img src="img/<?php echo e($tampil['foto']); ?> "width="50" height="50"  alt="">
 									 
 							</div>
                             </div>

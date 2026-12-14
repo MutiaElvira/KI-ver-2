@@ -41,13 +41,13 @@
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['denda']; ?></td>
+							<td><?php echo e($data['denda']); ?></td>
 					
 							
 							<td>
 							
 							
-							<a href="?page=denda&aksi=ubah&id=<?php echo $data['id'] ?>" class="btn btn-success" >Ubah</a>
+							<a href="?page=denda&aksi=ubah&id=<?php echo e($data['id']) ?>" class="btn btn-success" >Ubah</a>
 						
 							</td>
 							

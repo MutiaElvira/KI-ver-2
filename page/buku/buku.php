@@ -46,20 +46,20 @@
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['judul']; ?></td>
-							<td><?php echo $data['pengarang']; ?></td>
-							<td><?php echo $data['penerbit']; ?></td>
-							<td><?php echo $data['tahun_terbit']; ?></td>
-							<td><?php echo $data['isbn']; ?></td>
-							<td><?php echo $data['jumlah_buku']; ?></td>
-							<td><?php echo $data['lokasi']; ?></td>
-							<td><?php echo $data['tanggal_input']; ?></td>
+							<td><?php echo e($data['judul']); ?></td>
+							<td><?php echo e($data['pengarang']); ?></td>
+							<td><?php echo e($data['penerbit']); ?></td>
+							<td><?php echo e($data['tahun_terbit']); ?></td>
+							<td><?php echo e($data['isbn']); ?></td>
+							<td><?php echo e($data['jumlah_buku']); ?></td>
+							<td><?php echo e($data['lokasi']); ?></td>
+							<td><?php echo e($data['tanggal_input']); ?></td>
 							
 							<td>
 							
 							
-							<a href="?page=buku&aksi=ubah&id=<?php echo $data['id'] ?>" class="btn btn-success" >Ubah</a>
-							<a onclick="return confirm('Apakah anda yakin akan menghapus data ini?')" href="?page=buku&aksi=hapus&id=<?php echo $data['id'] ?>" class="btn btn-danger" >Hapus</a>
+							<a href="?page=buku&aksi=ubah&id=<?php echo e($data['id']) ?>" class="btn btn-success" >Ubah</a>
+							<a onclick="return confirm('Apakah anda yakin akan menghapus data ini?')" href="?page=buku&aksi=hapus&id=<?php echo e($data['id']) ?>" class="btn btn-danger" >Hapus</a>
 							</td>
 							
 						</td>

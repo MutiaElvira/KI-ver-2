@@ -130,11 +130,11 @@ echo "</select>";
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['judul']; ?></td>
-							<td><?php echo $data['nis']; ?></td>
-							<td><?php echo $data['nama']; ?></td>
-							<td><?php echo $data['tanggal_pinjam']; ?></td>
-							<td><?php echo $data['tanggal_kembali']; ?></td>
+							<td><?php echo e($data['judul']); ?></td>
+							<td><?php echo e($data['nis']); ?></td>
+							<td><?php echo e($data['nama']); ?></td>
+							<td><?php echo e($data['tanggal_pinjam']); ?></td>
+							<td><?php echo e($data['tanggal_kembali']); ?></td>
 							<td>
 								<?php 
 								
@@ -157,7 +157,7 @@ echo "</select>";
 								?>
 								
 							</td>
-							<td><?php echo $data['status']; ?></td>
+							<td><?php echo e($data['status']); ?></td>
 					
 							
 							

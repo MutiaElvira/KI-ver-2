@@ -43,7 +43,7 @@
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['lokasi']; ?></td>
+							<td><?php echo e($data['lokasi']); ?></td>
 					
 							
 							<td>

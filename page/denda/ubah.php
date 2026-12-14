@@ -26,7 +26,7 @@
 							<label for="">Besaran Denda /Hari</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <input type="number" name="denda" value="<?php echo $tampil['denda'];?>" class="form-control" />
+                                <input type="number" name="denda" value="<?php echo e($tampil['denda']);?>" class="form-control" />
                           	 
 								</div>
                             </div>

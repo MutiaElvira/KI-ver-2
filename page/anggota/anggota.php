@@ -47,19 +47,19 @@
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['nis']; ?></td>
-							<td><?php echo $data['nama']; ?></td>
-							<td><?php echo $data['tempat_lahir']; ?></td>
-							<td><?php echo $data['tanggal_lahir']; ?></td>
-							<td><?php echo $data['jenis_kelamin']; ?></td>
-							<td><?php echo $data['kelas']; ?></td>
+							<td><?php echo e($data['nis']); ?></td>
+							<td><?php echo e($data['nama']); ?></td>
+							<td><?php echo e($data['tempat_lahir']); ?></td>
+							<td><?php echo e($data['tanggal_lahir']); ?></td>
+							<td><?php echo e($data['jenis_kelamin']); ?></td>
+							<td><?php echo e($data['kelas']); ?></td>
 					
 							
 							<td>
 							
 							
-							<a href="?page=anggota&aksi=ubahanggota&id=<?php echo $data['nis'] ?>" class="btn btn-success" >Ubah</a>
-							<a onclick="return confirm('Apakah anda yakin akan menghapus data ini?')" href="?page=anggota&aksi=hapusanggota&id=<?php echo $data['nis'] ?>" class="btn btn-danger" >Hapus</a>
+							<a href="?page=anggota&aksi=ubahanggota&id=<?php echo e($data['nis']) ?>" class="btn btn-success" >Ubah</a>
+							<a onclick="return confirm('Apakah anda yakin akan menghapus data ini?')" href="?page=anggota&aksi=hapusanggota&id=<?php echo e($data['nis']) ?>" class="btn btn-danger" >Hapus</a>
 							</td>
 							
 						</td>

@@ -28,7 +28,7 @@
 							<label for="">Judul Buku</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <input type="text" name="judul" value="<?php echo $tampil['judul'];?>" class="form-control" />
+                                <input type="text" name="judul" value="<?php echo e($tampil['judul']);?>" class="form-control" />
                           	 
 								</div>
                             </div>
@@ -36,7 +36,7 @@
 							<label for="">Pengarang</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <input type="text" name="pengarang" value="<?php echo $tampil['pengarang'];?>" class="form-control" />
+                                <input type="text" name="pengarang" value="<?php echo e($tampil['pengarang']);?>" class="form-control" />
                                      
 									 
 							</div>
@@ -45,7 +45,7 @@
 							<label for="">Penerbit</label>
 							 <div class="form-group">
                                <div class="form-line">
-                               <input type="text" name="penerbit" value="<?php echo $tampil['penerbit'];?>" class="form-control" />
+                               <input type="text" name="penerbit" value="<?php echo e($tampil['penerbit']);?>" class="form-control" />
                                         
                                   
                             </div>
@@ -77,7 +77,7 @@
 							<label for="">ISBN</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <input type="text" name="isbn" value="<?php echo $tampil['isbn'];?>" class="form-control" />
+                                <input type="text" name="isbn" value="<?php echo e($tampil['isbn']);?>" class="form-control" />
                                      
 									 
 							</div>
@@ -86,7 +86,7 @@
 							<label for="">Jumlah Buku</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <input type="number" name="jumlah" value="<?php echo $tampil['jumlah_buku'];?>" class="form-control" />
+                                <input type="number" name="jumlah" value="<?php echo e($tampil['jumlah_buku']);?>" class="form-control" />
                                      
 									 
 							</div>
@@ -96,13 +96,13 @@
 					<label for="">Lokasi Buku</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <select name="lokasi" value="<?php echo $tampil['lokasi'];?>" class="form-control" />
+                                <select name="lokasi" value="<?php echo e($tampil['lokasi']);?>" class="form-control" />
 							
 								<?php
 								
 								$sql = $koneksi -> query("select * from tb_lokasibuku order by lokasi");
 								while ($data=$sql->fetch_assoc()) {
-									echo "<option value='$data[lokasi]'>$data[lokasi]</option>";
+									echo "<option value='" . e($data['lokasi']) . "'>" . e($data['lokasi']) . "</option>";
 								}
 								?>
 								</select>
@@ -115,7 +115,7 @@
 							<label for="">Tanggal Input</label>
                             <div class="form-group">
                                <div class="form-line">
-                                <input type="date" name="tanggal" value="<?php echo $tampil['tanggal_input'];?>" class="form-control" />
+                                <input type="date" name="tanggal" value="<?php echo e($tampil['tanggal_input']);?>" class="form-control" />
                                      
 							</div>
                             </div>

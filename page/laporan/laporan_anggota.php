@@ -44,12 +44,12 @@
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['nis']; ?></td>
-							<td><?php echo $data['nama']; ?></td>
-							<td><?php echo $data['tempat_lahir']; ?></td>
-							<td><?php echo $data['tanggal_lahir']; ?></td>
-							<td><?php echo $data['jenis_kelamin']; ?></td>
-							<td><?php echo $data['kelas']; ?></td>
+							<td><?php echo e($data['nis']); ?></td>
+							<td><?php echo e($data['nama']); ?></td>
+							<td><?php echo e($data['tempat_lahir']); ?></td>
+							<td><?php echo e($data['tanggal_lahir']); ?></td>
+							<td><?php echo e($data['jenis_kelamin']); ?></td>
+							<td><?php echo e($data['kelas']); ?></td>
 					
 							
 						

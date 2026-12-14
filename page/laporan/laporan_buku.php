@@ -129,14 +129,14 @@ echo "</select>";
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['judul']; ?></td>
-							<td><?php echo $data['pengarang']; ?></td>
-							<td><?php echo $data['penerbit']; ?></td>
-							<td><?php echo $data['tahun_terbit']; ?></td>
-							<td><?php echo $data['isbn']; ?></td>
-							<td><?php echo $data['jumlah_buku']; ?></td>
-							<td><?php echo $data['lokasi']; ?></td>
-							<td><?php echo $data['tanggal_input']; ?></td>
+							<td><?php echo e($data['judul']); ?></td>
+							<td><?php echo e($data['pengarang']); ?></td>
+							<td><?php echo e($data['penerbit']); ?></td>
+							<td><?php echo e($data['tahun_terbit']); ?></td>
+							<td><?php echo e($data['isbn']); ?></td>
+							<td><?php echo e($data['jumlah_buku']); ?></td>
+							<td><?php echo e($data['lokasi']); ?></td>
+							<td><?php echo e($data['tanggal_input']); ?></td>
 							
 						
 							</td>

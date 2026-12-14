@@ -19,7 +19,6 @@
 											<th>No</th>
 											<th>Username</th>
                                             <th>Nama</th>
-                                            <th>Password</th>
                                             <th>Level</th>
                                             <th>Foto</th>
 											
@@ -40,11 +39,10 @@
 									
                                         <tr>
                                             <td><?php echo $no++; ?></td>
-                                            <td><?php echo $data['username'] ?></td>
-											<td><?php echo $data['nama'] ?></td>
-											<td><?php echo $data['password'] ?></td>
-											<td><?php echo $data['level'] ?></td>
-											<td><img src="img/<?php echo $data['foto'] ?>"width="50" height="50" alt=""> </td>
+                                            <td><?php echo e($data['username']) ?></td>
+											<td><?php echo e($data['nama']) ?></td>
+											<td><?php echo e($data['level']) ?></td>
+											<td><img src="img/<?php echo e($data['foto']) ?>"width="50" height="50" alt=""> </td>
 										
 											
                                         </tr>

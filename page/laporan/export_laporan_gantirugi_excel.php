@@ -5,7 +5,7 @@ if (isset($_POST['submit']))
 
  <?php
 
-	include "../../function.php";
+	include_once __DIR__ . "/../../function.php";
 	$koneksi = new mysqli("localhost","root","","db_perpustakaan");
 
 
@@ -51,13 +51,13 @@ if (isset($_POST['submit']))
 
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['judul']; ?></td>
-							<td><?php echo $data['nis']; ?></td>
-							<td><?php echo $data['nama']; ?></td>
-							<td><?php echo $data['tanggal_pinjam']; ?></td>
-							<td><?php echo $data['tanggal_kembali']; ?></td>
-							<td><?php echo $data['lambat'].'hari'; ?></td>
-							<td><?php echo $data['denda']; ?></td>
+							<td><?php echo e($data['judul']); ?></td>
+							<td><?php echo e($data['nis']); ?></td>
+							<td><?php echo e($data['nama']); ?></td>
+							<td><?php echo e($data['tanggal_pinjam']); ?></td>
+							<td><?php echo e($data['tanggal_kembali']); ?></td>
+							<td><?php echo e($data['lambat']).'hari'; ?></td>
+							<td><?php echo e($data['denda']); ?></td>
 							
 							
 								<td><?php
@@ -72,7 +72,7 @@ if (isset($_POST['submit']))
 							?>
 							
 							</td>
-							<td><?php echo $data['status']; ?></td>
+							<td><?php echo e($data['status']); ?></td>
 						
 						</tr>
 	<?php
@@ -89,7 +89,7 @@ if (isset($_POST['submit']))
 
 	$koneksi = new mysqli("localhost","root","","db_perpustakaan");
 
-	include "../../function.php";
+	include_once __DIR__ . "/../../function.php";
 
 	$bln = $_POST['bln'] === 'all' ? 'all' : (int) $_POST['bln'];
 	$thn = (int) $_POST['thn'];
@@ -133,13 +133,13 @@ if (isset($_POST['submit']))
 						
 						<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['judul']; ?></td>
-							<td><?php echo $data['nis']; ?></td>
-							<td><?php echo $data['nama']; ?></td>
-							<td><?php echo $data['tanggal_pinjam']; ?></td>
-							<td><?php echo $data['tanggal_kembali']; ?></td>
-							<td><?php echo $data['lambat'].'hari'; ?></td>
-							<td><?php echo $data['denda']; ?></td>
+							<td><?php echo e($data['judul']); ?></td>
+							<td><?php echo e($data['nis']); ?></td>
+							<td><?php echo e($data['nama']); ?></td>
+							<td><?php echo e($data['tanggal_pinjam']); ?></td>
+							<td><?php echo e($data['tanggal_kembali']); ?></td>
+							<td><?php echo e($data['lambat']).'hari'; ?></td>
+							<td><?php echo e($data['denda']); ?></td>
 							
 							
 								<td><?php
@@ -154,7 +154,7 @@ if (isset($_POST['submit']))
 							?>
 							
 							</td>
-							<td><?php echo $data['status']; ?></td>
+							<td><?php echo e($data['status']); ?></td>
 						
 						</tr>
 						<?php 
@@ -204,13 +204,13 @@ if (isset($_POST['submit']))
 						
 					<tr>
 							<td><?php echo $no++; ?></td>
-							<td><?php echo $data['judul']; ?></td>
-							<td><?php echo $data['nis']; ?></td>
-							<td><?php echo $data['nama']; ?></td>
-							<td><?php echo $data['tanggal_pinjam']; ?></td>
-							<td><?php echo $data['tanggal_kembali']; ?></td>
-							<td><?php echo $data['lambat'].'hari'; ?></td>
-							<td><?php echo $data['denda']; ?></td>
+							<td><?php echo e($data['judul']); ?></td>
+							<td><?php echo e($data['nis']); ?></td>
+							<td><?php echo e($data['nama']); ?></td>
+							<td><?php echo e($data['tanggal_pinjam']); ?></td>
+							<td><?php echo e($data['tanggal_kembali']); ?></td>
+							<td><?php echo e($data['lambat']).'hari'; ?></td>
+							<td><?php echo e($data['denda']); ?></td>
 							
 							
 								<td><?php
@@ -226,7 +226,7 @@ if (isset($_POST['submit']))
 							?>
 							
 							</td>
-							<td><?php echo $data['status']; ?></td>
+							<td><?php echo e($data['status']); ?></td>
 						
 						</tr>
 						<?php 
