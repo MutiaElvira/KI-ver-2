@@ -1,4 +1,4 @@
-
+<?php session_start(); if (empty($_SESSION['admin']) && empty($_SESSION['petugas'])) { http_response_code(403); exit('Akses ditolak'); } ?>
 <?php
 if (isset($_POST['submit']))
 {?>
@@ -7,14 +7,14 @@ if (isset($_POST['submit']))
 
 	include "../../function.php";
 
-	$koneksi = new mysqli("localhost","root","","db_perpustakaan1");
+	$koneksi = new mysqli("localhost","root","","db_perpustakaan");
 
 
 	header("Content-type: application/vnd-ms-excel");
 	header("Content-Disposition: attachment; filename=Laporan_pengembalian_buku(".date('d-m-Y').").xls");
 	
-	$bln = $_POST['bln'] ;
-	$thn = $_POST['thn'] ;
+	$bln = $_POST['bln'] === 'all' ? 'all' : (int) $_POST['bln'];
+	$thn = (int) $_POST['thn'];
 
 ?>	
 
@@ -90,12 +90,12 @@ if (isset($_POST['submit']))
 	
 	<?php
 
-	$koneksi = new mysqli("localhost","root","","db_perpustakaan1");
+	$koneksi = new mysqli("localhost","root","","db_perpustakaan");
 
 	include "../../function.php";
 
-	$bln = $_POST['bln'] ;
-	$thn = $_POST['thn'] ;
+	$bln = $_POST['bln'] === 'all' ? 'all' : (int) $_POST['bln'];
+	$thn = (int) $_POST['thn'];
 	?>
 	
 	<?php

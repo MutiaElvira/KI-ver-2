@@ -1,7 +1,6 @@
 <?php
-include "../../function.php";
 
-$id = $_GET['id'];
+$id = (int) $_GET['id'];
 
 // Ambil data asli dari database (LEBIH AMAN)
 $data = $koneksi->query("

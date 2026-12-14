@@ -10,7 +10,7 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 }
 
 // Ambil NIS lama untuk referensi update
-$nis_lama = mysqli_real_escape_string($koneksi, $_GET['id']);
+$nis_lama = $_GET['id'];
 
 // Ambil data anggota berdasarkan NIS
 $sql = $koneksi->query("SELECT * FROM tb_anggota WHERE nis = '$nis_lama'");
@@ -95,12 +95,12 @@ $kelas = isset($tampil['kelas']) ? $tampil['kelas'] : '';
 
                     <?php
                     if (isset($_POST['simpan'])) {
-                        $nis_baru = mysqli_real_escape_string($koneksi, $_POST['nis']);
-                        $nama = mysqli_real_escape_string($koneksi, $_POST['nama']);
-                        $tempat_lahir = mysqli_real_escape_string($koneksi, $_POST['tempat_lahir']);
-                        $tanggal_lahir = mysqli_real_escape_string($koneksi, $_POST['tanggal_lahir']);
-                        $jenis_kelamin = mysqli_real_escape_string($koneksi, $_POST['jenis_kelamin']);
-                        $kelas = mysqli_real_escape_string($koneksi, $_POST['kelas']);
+                        $nis_baru = $_POST['nis'];
+                        $nama = $_POST['nama'];
+                        $tempat_lahir = $_POST['tempat_lahir'];
+                        $tanggal_lahir = $_POST['tanggal_lahir'];
+                        $jenis_kelamin = $_POST['jenis_kelamin'];
+                        $kelas = $_POST['kelas'];
 
                         // Perbaiki query update: gunakan NIS lama dalam kondisi WHERE
                         $sql2 = $koneksi->query("UPDATE tb_anggota 

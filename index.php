@@ -1,651 +1,228 @@
 <?php
-mysqli_report (MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-	error_reporting(E_ALL ^ (E_NOTICE | E_WARNING));
-	session_start();
-	
-	include "function.php";
-	
-	$koneksi = new mysqli("localhost","root","","db_perpustakaan1");
-	if(empty($_SESSION['admin'])){
-    
-    header("location:login.php");
-  }
-	
-	
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+error_reporting(E_ALL ^ (E_NOTICE | E_WARNING | E_DEPRECATED));
+session_start();
 
-	
-		
+include "function.php";
 
-	?>	
+$user_id = $_SESSION['admin'] ?? $_SESSION['petugas'] ?? null;
+if (!$user_id) {
+	header("location:login.php");
+	exit; // tanpa exit, halaman admin tetap terkirim ke browser
+}
+$is_admin = !empty($_SESSION['admin']);
 
+$koneksi = new mysqli("localhost", "root", "", "db_perpustakaan");
+$koneksi->set_charset("utf8mb4");
 
+// shortcut: escape semua input GET/POST sekali di sini karena halaman lama menyusun SQL dengan string.
+// Halaman yang pakai prepared statement membaca $raw_post. Upgrade: ganti tiap query ke prepared statement.
+$raw_post = $_POST;
+foreach (['_GET', '_POST'] as $src) {
+	foreach ($$src as $k => $v) {
+		if (is_string($v) && $k !== 'password') $GLOBALS[$src][$k] = $koneksi->real_escape_string($v);
+	}
+}
 
+$user = $koneksi->query("select * from tb_pengguna where id=" . (int) $user_id)->fetch_assoc();
+if (!$user) { session_destroy(); header("location:login.php"); exit; }
+
+// page => [judul, ikon, [aksi => file], khusus admin]
+$routes = [
+	'home'                     => ['Dashboard', 'fa-compass', ['' => 'home.php'], false],
+	'buku'                     => ['Koleksi Buku', 'fa-book', ['' => 'page/buku/buku.php', 'tambah' => 'page/buku/tambah.php', 'ubah' => 'page/buku/ubah.php', 'hapus' => 'page/buku/hapus.php'], false],
+	'anggota'                  => ['Anggota', 'fa-users', ['' => 'page/anggota/anggota.php', 'tambahanggota' => 'page/anggota/tambahanggota.php', 'ubahanggota' => 'page/anggota/ubahanggota.php', 'hapusanggota' => 'page/anggota/hapusanggota.php'], false],
+	'lokasibuku'               => ['Lokasi Rak', 'fa-map-signs', ['' => 'page/lokasibuku/rak.php', 'tambahrak' => 'page/lokasibuku/tambahrak.php'], false],
+	'denda'                    => ['Tarif Denda', 'fa-money', ['' => 'page/denda/denda.php', 'ubah' => 'page/denda/ubah.php'], false],
+	'transaksi'                => ['Peminjaman', 'fa-exchange', ['' => 'page/transaksi/transaksi.php', 'tambahtransaksi' => 'page/transaksi/tambahtransaksi.php', 'kembali' => 'page/transaksi/kembali.php', 'perpanjang' => 'page/transaksi/perpanjang.php', 'hilang' => 'page/transaksi/kembalibukuhilang.php'], false],
+	'transaksi_kembali'        => ['Pengembalian', 'fa-undo', ['' => 'page/transaksi/kembalibuku.php'], false],
+	'transaksi_hilang'         => ['Buku Hilang', 'fa-question-circle', ['' => 'page/transaksi/bukuhilang.php', 'gantirugi' => 'page/transaksi/gantirugi.php'], false],
+	'transaksi_gantirugi'      => ['Ganti Rugi', 'fa-handshake-o', ['' => 'page/transaksi/gantirugibuku.php'], false],
+	'pengguna'                 => ['Pengguna', 'fa-id-badge', ['' => 'page/pengguna/pengguna2.php', 'tambahpengguna' => 'page/pengguna/tambahpengguna2.php', 'ubahpengguna' => 'page/pengguna/ubahpengguna.php', 'hapuspengguna' => 'page/pengguna/hapuspengguna.php'], true],
+	'laporan_buku'             => ['Laporan Buku', 'fa-file-text-o', ['' => 'page/laporan/laporan_buku.php'], true],
+	'laporan_anggota'          => ['Laporan Anggota', 'fa-file-text-o', ['' => 'page/laporan/laporan_anggota.php'], true],
+	'laporan_transaksi'        => ['Laporan Peminjaman', 'fa-file-text-o', ['' => 'page/laporan/laporan_transaksi.php'], true],
+	'laporan_transaksikembali' => ['Laporan Pengembalian', 'fa-file-text-o', ['' => 'page/laporan/laporan_transaksikembali.php'], true],
+	'laporan_bukuhilang'       => ['Laporan Buku Hilang', 'fa-file-text-o', ['' => 'page/laporan/laporan_bukuhilang.php'], true],
+	'laporan_gantirugibuku'    => ['Laporan Ganti Rugi', 'fa-file-text-o', ['' => 'page/laporan/laporan_gantirugibuku.php'], true],
+];
+
+$page = $_GET['page'] ?? '';
+$aksi = $_GET['aksi'] ?? '';
+if ($page === '') $page = 'home';
+$route = $routes[$page] ?? null;
+$file = $route[2][$aksi] ?? null;
+if ($route && $route[3] && !$is_admin) $file = null;
+
+$hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+$bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+$tanggal_hari_ini = $hari[date('w')] . ', ' . date('j') . ' ' . $bulan[date('n')] . ' ' . date('Y');
+
+function menu($page, $routes, $aktif) {
+	[$judul, $ikon] = $routes[$page];
+	$kelas = $aktif === $page ? ' class="active"' : '';
+	return "<li$kelas><a href=\"?page=$page\"><i class=\"fa $ikon\"></i> <span>$judul</span></a></li>";
+}
+?>
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Sistem Informasi Perpustakaan</title>
-  <!-- Tell the browser to be responsive to screen width -->
-  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-  <!-- Bootstrap 3.3.7 -->
+  <title><?= e($route[0] ?? 'Halaman tidak ditemukan') ?> · E-Pustaka</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <link rel="icon" href="img/favicon.png">
   <link rel="stylesheet" href="bower_components/bootstrap/dist/css/bootstrap.min.css">
-  <!-- Font Awesome -->
   <link rel="stylesheet" href="bower_components/font-awesome/css/font-awesome.min.css">
-  <!-- Ionicons -->
-  <link rel="stylesheet" href="bower_components/Ionicons/css/ionicons.min.css">
-  <!-- Theme style -->
   <link rel="stylesheet" href="dist/css/AdminLTE.min.css">
-  <!-- AdminLTE Skins. Choose a skin from the css/skins
-       folder instead of downloading all of them to reduce the load. -->
-  <link rel="stylesheet" href="dist/css/skins/_all-skins.min.css">
-  <!-- Morris chart -->
   <link rel="stylesheet" href="bower_components/morris.js/morris.css">
-  <!-- jvectormap -->
-  <link rel="stylesheet" href="bower_components/jvectormap/jquery-jvectormap.css">
-  <!-- Date Picker -->
-  <link rel="stylesheet" href="bower_components/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css">
-  <!-- Daterange picker -->
-  <link rel="stylesheet" href="bower_components/bootstrap-daterangepicker/daterangepicker.css">
-  <!-- bootstrap wysihtml5 - text editor -->
-  <link rel="stylesheet" href="plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css">
-  
-  <link rel="stylesheet" type="text/css" href="dataTables/DataTables-1.10.20/css/dataTables.bootstrap.min.css"/>
-
-  <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
-  <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-  <!--[if lt IE 9]>
-  <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
-  <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
-  <![endif]-->
-
-  <!-- Google Font -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
+  <link rel="stylesheet" href="dataTables/DataTables-1.10.20/css/dataTables.bootstrap.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="dist/css/epustaka.css">
 </head>
-<body class="hold-transition skin-blue sidebar-mini">
+<body class="hold-transition skin-epustaka sidebar-mini">
 <div class="wrapper">
 
   <header class="main-header">
-    <!-- Logo -->
     <a href="index.php" class="logo">
-      <!-- mini logo for sidebar mini 50x50 pixels -->
-      <span class="logo-mini"><b>E</b>P</span>
-      <!-- logo for regular state and mobile devices -->
-      <span class="logo-lg">PERPUSTAKAAN</span>
+      <span class="logo-mini"><i class="fa fa-bookmark"></i></span>
+      <span class="logo-lg"><i class="fa fa-bookmark"></i> E<em>-</em>Pustaka</span>
     </a>
-    <!-- Header Navbar: style can be found in header.less -->
     <nav class="navbar navbar-static-top">
-      <!-- Sidebar toggle button-->
-      <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
-        <span class="sr-only">Toggle navigation</span>
-      </a>
-
+      <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button"><span class="sr-only">Buka/tutup menu</span></a>
+      <div class="navbar-title hidden-xs">
+        <i class="fa <?= e($route[1] ?? 'fa-question') ?>"></i> <?= e($route[0] ?? 'Tidak ditemukan') ?>
+      </div>
       <div class="navbar-custom-menu">
         <ul class="nav navbar-nav">
-          <!-- Messages: style can be found in dropdown.less-->
-
-          <!-- Notifications: style can be found in dropdown.less -->
-          
-          <!-- Tasks: style can be found in dropdown.less -->
-        
-          <!-- User Account: style can be found in dropdown.less -->
+          <li class="navbar-date hidden-xs hidden-sm"><span><i class="fa fa-calendar-o"></i> <?= $tanggal_hari_ini ?></span></li>
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-          
-                <li><a onclick="return confirm('Apakah anda yakin akan logout?')" class="btn btn-danger" class="logout" href="logout.php">Keluar</a></li>
+              <span class="avatar avatar-sm"><?= e(strtoupper(substr($user['nama'], 0, 1))) ?></span>
+              <span class="hidden-xs"><?= e($user['nama']) ?></span> <i class="fa fa-angle-down"></i>
             </a>
+            <ul class="dropdown-menu">
+              <li class="user-header-lite">
+                <strong><?= e($user['nama']) ?></strong>
+                <small>@<?= e($user['username']) ?> · <?= e(ucfirst($user['level'])) ?></small>
+              </li>
+              <li><a href="logout.php" onclick="return confirm('Keluar dari E-Pustaka?')"><i class="fa fa-sign-out"></i> Keluar</a></li>
+            </ul>
           </li>
-        
         </ul>
       </div>
-	  
     </nav>
   </header>
-  
-  
-  <!-- Left side column. contains the logo and sidebar -->
-  <aside class="main-sidebar">
-    <!-- sidebar: style can be found in sidebar.less -->
-    <section class="sidebar">
-      <!-- Sidebar user panel -->
-           <div class="user-panel">
-       
 
-	<?php
-	if ($_SESSION['admin']) {
-	   $user = $_SESSION['admin'];
-	}
-	$sql =$koneksi->query("select * from tb_pengguna where id='$user'");
-	$data = $sql->fetch_assoc();
-	?>
-   
-    <div class="pull-left image">
-          <img src="img/<?php echo $data['foto']?>" class="img-circle" width="48" height="48" alt="User" />
-		
-        </div>
-        <div class="pull-left info">
-                    <div class="name" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><?php echo $data['nama'];?></div>
-					<br>
-                    <div class="email">Sebagai <?php echo $data['level'];?></div>
-		
-		  
+  <aside class="main-sidebar">
+    <section class="sidebar">
+      <div class="user-panel">
+        <?php if ($user['foto'] && is_file('img/' . $user['foto'])): ?>
+          <img src="img/<?= e(rawurlencode($user['foto'])) ?>" class="avatar avatar-lg" alt="">
+        <?php else: ?>
+          <span class="avatar avatar-lg"><?= e(strtoupper(substr($user['nama'], 0, 1))) ?></span>
+        <?php endif; ?>
+        <div class="info">
+          <p><?= e($user['nama']) ?></p>
+          <span class="role-badge"><?= $is_admin ? 'Administrator' : 'Petugas' ?></span>
         </div>
       </div>
-     
-      <!-- sidebar menu: : style can be found in sidebar.less -->
-  <ul class="sidebar-menu" data-widget="tree">
-        <li class="header">MENU UTAMA</li>
-        <li class="active treeview menu-open">
-		
-		<li>
-		
-          <a href="?page=home">
-            <i class="fa fa-dashboard"></i> <span>Dashboard</span>
-            <span class="pull-right-container">
-              <i class=""></i>
-            </span>
-          </a>
-   
-        </li>
-		
-        <ul class="sidebar-menu" >
-        <li class="header">KELOLA MENU</li>
-		
-			
-		 <li class="treeview">
-          <a href="#">
-            <i class="fa fa-table"></i> <span>Data Master</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-right pull-right"></i>
-            </span>
+
+      <ul class="sidebar-menu" data-widget="tree">
+        <?= menu('home', $routes, $page) ?>
+
+        <li class="header">Katalog</li>
+        <?= menu('buku', $routes, $page) ?>
+        <?= menu('anggota', $routes, $page) ?>
+        <?= menu('lokasibuku', $routes, $page) ?>
+        <?= menu('denda', $routes, $page) ?>
+
+        <li class="header">Sirkulasi</li>
+        <?= menu('transaksi', $routes, $page) ?>
+        <?= menu('transaksi_kembali', $routes, $page) ?>
+        <?= menu('transaksi_hilang', $routes, $page) ?>
+        <?= menu('transaksi_gantirugi', $routes, $page) ?>
+
+        <?php if ($is_admin): ?>
+        <li class="header">Administrasi</li>
+        <?= menu('pengguna', $routes, $page) ?>
+        <li class="treeview<?= strpos($page, 'laporan_') === 0 ? ' active menu-open' : '' ?>">
+          <a href="#"><i class="fa fa-bar-chart"></i> <span>Laporan</span>
+            <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
           </a>
           <ul class="treeview-menu">
-            <li><a href="?page=buku"><i class="fa fa-circle-o"></i> Data Buku</a></li>
-            <li><a href="?page=anggota"><i class="fa fa-circle-o"></i> Data Anggota</a></li>
-			<li><a href="?page=lokasibuku"><i class="fa fa-circle-o"></i> Lokasi Buku</a></li>
-				<li><a href="?page=denda"><i class="fa fa-circle-o"></i> Update Denda</a></li>
+            <?php foreach (['laporan_buku', 'laporan_anggota', 'laporan_transaksi', 'laporan_transaksikembali', 'laporan_bukuhilang', 'laporan_gantirugibuku'] as $p): ?>
+              <li<?= $page === $p ? ' class="active"' : '' ?>><a href="?page=<?= $p ?>"><i class="fa fa-angle-right"></i> <?= e(substr($routes[$p][0], 8)) ?></a></li>
+            <?php endforeach; ?>
           </ul>
         </li>
-
-		 <li class="treeview">
-          <a href="">
-            <i class="fa fa-table"></i> <span>Data Transaksi</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-right pull-right"></i>
-            </span>
-          </a>
-          <ul class="treeview-menu">
-            <li><a href="?page=transaksi"><i class="fa fa-circle-o"></i> Transaksi Pinjam</a></li>
-            <li><a href="?page=transaksi_kembali"><i class="fa fa-circle-o"></i> Transaksi Kembali</a></li>
-			<li><a href="?page=transaksi_hilang"><i class="fa fa-circle-o"></i> Buku Hilang</a></li>
-			<li><a href="?page=transaksi_gantirugi"><i class="fa fa-circle-o"></i> Ganti Rugi Buku</a></li>
-          </ul>
-        </li>
-		
-	<li>
-          <a href="?page=pengguna">
-            <i class="fa fa-user"></i> <span>Data Pengguna</span>
-             <span class="pull-right-container">
-              <i class=""></i>
-            </span>
-          </a>
-        </li>
-		
-		<ul class="sidebar-menu" >
-        <li class="header">LAPORAN</li>
-    
-
-		
-		 <li class="treeview">
-          <a href="">
-            <i class="fa fa-table"></i> <span>Laporan</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-right pull-right"></i>
-            </span>
-          </a>
-          <ul class="treeview-menu">
-            <li><a href="?page=laporan_buku"><i class="fa fa-circle-o"></i> Laporan Buku</a></li>
-            <li><a href="?page=laporan_anggota"><i class="fa fa-circle-o"></i> Laporan Anggota</a></li>
-			<li><a href="?page=laporan_transaksi"><i class="fa fa-circle-o"></i> Laporan Transaksi Pinjam</a></li>
-			<li><a href="?page=laporan_transaksikembali"><i class="fa fa-circle-o"></i> Laporan Transaksi Kembali</a></li>
-			<li><a href="?page=laporan_bukuhilang"><i class="fa fa-circle-o"></i> Laporan Buku Hilang</a></li>
-			<li><a href="?page=laporan_gantirugibuku"><i class="fa fa-circle-o"></i> Laporan Ganti Rugi Buku</a></li>
-          </ul>
-        </li>
-		
-
-
+        <?php endif; ?>
       </ul>
     </section>
-    <!-- /.sidebar -->
   </aside>
 
-  <!-- Content Wrapper. Contains page content -->
   <div class="content-wrapper">
-    <!-- Content Header (Page header) -->
-   
-    <!-- Main content -->
     <section class="content">
-      
-	<?php
-			   $page = $_GET['page'];
-			   $aksi = $_GET['aksi'];
-			   
-			   
-	
-			     
-			   if ($page == "denda") {
-
-				   if ($aksi == "") {
-					   include "page/denda/denda.php";
-				   }
-				    if ($aksi == "ubah"){
-					   include "page/denda/ubah.php";
-					} 
-			   }
-			   
-			   if ($page == "lokasibuku") {
-
-				   if ($aksi == "") {
-					   include "page/lokasibuku/rak.php";
-				   }
-				   elseif ($aksi == "tambahrak") {
-					include "page/lokasibuku/tambahrak.php";
-				   }
-				    if ($aksi == "ubah") {
-					   include "page/buku/ubah.php";
-				   }
-					if ($aksi == "hapus") {
-					   include "page/buku/hapus.php";
-				   }
-				   
-			   }
-			   
-			   
-			   
-				if ($page == "buku") {
-
-				   if ($aksi == "") {
-					   include "page/buku/buku.php";
-				   }
-				   elseif ($aksi == "tambah") {
-					   include "page/buku/tambah.php";
-				   }
-				    if ($aksi == "ubah") {
-					   include "page/buku/ubah.php";
-				   }
-					if ($aksi == "hapus") {
-					   include "page/buku/hapus.php";
-				   }
-				   
-				   
-				}
-				if ($page == "anggota") {
-				   if ($aksi == "") {
-					   include "page/anggota/anggota.php";
-				   }
-				    if ($aksi == "tambahanggota") {
-					   include "page/anggota/tambahanggota.php";
-				   }
-				    if ($aksi == "ubahanggota") {
-					   include "page/anggota/ubahanggota.php";
-				   }
-				   
-				    if ($aksi == "hapusanggota") {
-					   include "page/anggota/hapusanggota.php";
-				   }
-				}
-				
-			     
-				   if ($page == "transaksi") {
-				   if ($aksi == "") {
-					   include "page/transaksi/transaksi.php";
-				   }
-				    if ($aksi == "tambahtransaksi") {
-					   include "page/transaksi/tambahtransaksi.php";
-				   }
-				    if ($aksi == "kembali") {
-					   include "page/transaksi/kembali.php";
-				   }
-				   
-				    if ($aksi == "perpanjang") {
-					   include "page/transaksi/perpanjang.php";
-				   }
-				   
-				   
-				    if ($aksi == "hilang") {
-					   include "page/transaksi/kembalibukuhilang.php";
-				   }
-			   }
-			   
-			   
-
-			     if ($page == "transaksi_kembali") {
-				   if ($aksi == "") {
-					   include "page/transaksi/kembalibuku.php";
-				   }
-				 }
-				 
-				 
-			     if ($page == "transaksi_hilang") {
-				   if ($aksi == "") {
-					   include "page/transaksi/bukuhilang.php";
-					 
-				   }
-				   
-				   if ($aksi == "gantirugi") {
-					   include "page/transaksi/gantirugi.php";
-				   }
-			   }
-			   
-			     if ($page == "transaksi_gantirugi") {
-				   if ($aksi == "") {
-					   include "page/transaksi/gantirugibuku.php";
-					 
-				   }
-				 }
-			   
-			      
-				   if ($page == "pengguna") {
-				   if ($aksi == "") {
-					   include "page/pengguna/pengguna2.php";
-				   }
-				    if ($aksi == "tambahpengguna") {
-					   include "page/pengguna/tambahpengguna2.php";
-				   }
-				    if ($aksi == "ubahpengguna") {
-					   include "page/pengguna/ubahpengguna.php";
-				   }
-				   
-				    if ($aksi == "hapuspengguna") {
-					   include "page/pengguna/hapuspengguna.php";
-				   }
-			   }
-			   
-			   
-			      if ($page == "laporan_buku") {
-				   if ($aksi == "") {
-					   include "page/laporan/laporan_buku.php";
-				   }
-				  }
-				    if ($page == "laporan_anggota") {
-				   if ($aksi == "") {
-					   include "page/laporan/laporan_anggota.php";
-				   }
-					}
-					
-					
-				   if ($page == "laporan_transaksi") {
-				   if ($aksi == "") {
-					   include "page/laporan/laporan_transaksi.php";
-				   }
-			   }
-			     if ($page == "laporan_transaksikembali") {
-				   if ($aksi == "") {
-					   include "page/laporan/laporan_transaksikembali.php";
-				   }
-					}
-					
-					 if ($page == "laporan_bukuhilang") {
-				   if ($aksi == "") {
-					   include "page/laporan/laporan_bukuhilang.php";
-				   }
-					}
-			   
-			    if ($page == "laporan_gantirugibuku") {
-				   if ($aksi == "") {
-					   include "page/laporan/laporan_gantirugibuku.php";
-				   }
-					}
-			   
-			   
-			   if ($page == "") {
-				   include "home.php";
-			   }
-			   if ($page == "home") {
-				   include "home.php";
-			   }
-			   ?>
-    
-	
+      <?php if ($file): ?>
+        <?php include $file; ?>
+      <?php else: ?>
+        <div class="empty-state">
+          <i class="fa fa-book"></i>
+          <h2>Halaman tidak ditemukan</h2>
+          <p>Halaman yang Anda cari tidak ada atau Anda tidak punya akses.</p>
+          <a href="index.php" class="btn btn-primary">Kembali ke Dashboard</a>
+        </div>
+      <?php endif; ?>
     </section>
-    <!-- /.content -->
   </div>
-  
-  <!-- /.content-wrapper -->
+
   <footer class="main-footer">
-    <div class="pull-right hidden-xs">
-      <b>SISTEM INFORMASI PERPUSTAKAAN</b> 
-    </div>
-    <strong>Copyright &copy; 2024 <a>attin ump</a></strong> 
+    <div class="pull-right hidden-xs">E-Pustaka · Sistem Informasi Perpustakaan</div>
+    <span>&copy; <?= date('Y') ?> SMP At Tin Universitas Muhammadiyah Purwokerto</span>
   </footer>
-
-  <!-- Control Sidebar -->
- 
-  <!-- /.control-sidebar -->
-  <!-- Add the sidebar's background. This div must be placed
-       immediately after the control sidebar -->
-  
 </div>
-<!-- ./wrapper -->
 
-<!-- jQuery 3 -->
 <script src="bower_components/jquery/dist/jquery.min.js"></script>
-<!-- jQuery UI 1.11.4 -->
-<script src="bower_components/jquery-ui/jquery-ui.min.js"></script>
-<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-<script>
-  $.widget.bridge('uibutton', $.ui.button);
-</script>
-<!-- Bootstrap 3.3.7 -->
 <script src="bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
-<!-- Morris.js charts -->
 <script src="bower_components/raphael/raphael.min.js"></script>
 <script src="bower_components/morris.js/morris.min.js"></script>
-<!-- Sparkline -->
-<script src="bower_components/jquery-sparkline/dist/jquery.sparkline.min.js"></script>
-<!-- jvectormap -->
-<script src="plugins/jvectormap/jquery-jvectormap-1.2.2.min.js"></script>
-<script src="plugins/jvectormap/jquery-jvectormap-world-mill-en.js"></script>
-<!-- jQuery Knob Chart -->
-<script src="bower_components/jquery-knob/dist/jquery.knob.min.js"></script>
-<!-- daterangepicker -->
-<script src="bower_components/moment/min/moment.min.js"></script>
-<script src="bower_components/bootstrap-daterangepicker/daterangepicker.js"></script>
-<!-- datepicker -->
-<script src="bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
-<!-- Bootstrap WYSIHTML5 -->
-<script src="plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.min.js"></script>
-<!-- Slimscroll -->
 <script src="bower_components/jquery-slimscroll/jquery.slimscroll.min.js"></script>
-<!-- FastClick -->
 <script src="bower_components/fastclick/lib/fastclick.js"></script>
-<!-- AdminLTE App -->
 <script src="dist/js/adminlte.min.js"></script>
-
-
-<!-- page script -->
-
-<script type="text/javascript" src="dataTables/jQuery-3.3.1/jquery-3.3.1.min.js"></script>
-<script type="text/javascript" src="dataTables/DataTables-1.10.20/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="dataTables/DataTables-1.10.20/js/dataTables.bootstrap.min.js"></script>
-
-
-
-  <!--script for this page-->
-  <script type="text/javascript">
- 
+<script src="dataTables/DataTables-1.10.20/js/jquery.dataTables.min.js"></script>
+<script src="dataTables/DataTables-1.10.20/js/dataTables.bootstrap.min.js"></script>
+<script>
+$.extend(true, $.fn.dataTable.defaults, {
+  ordering: false,
+  autoWidth: false,
+  language: {
+    search: '', searchPlaceholder: 'Cari…', lengthMenu: 'Tampilkan _MENU_',
+    info: '_START_–_END_ dari _TOTAL_ data', infoEmpty: 'Tidak ada data', infoFiltered: '(disaring dari _MAX_)',
+    zeroRecords: 'Tidak ada data yang cocok', emptyTable: 'Belum ada data',
+    paginate: { previous: '‹', next: '›' }
+  }
+});
 $(function () {
-    $('#datatables').DataTable({
-    
-		 
-      'paging'      : true,
-      'lengthChange': true,
-      'searching'   : true,
-      'ordering'    : false,
-      'info'        : true,
-      'autoWidth'   : true
-		
-		    })
-			
-	 $('#anggota').DataTable({
-    
-		 
-      'paging'      : true,
-      'lengthChange': true,
-      'searching'   : true,
-      'ordering'    : false,
-      'info'        : true,
-      'autoWidth'   : false
-		
-		    })
-			
-	 $('#pengguna').DataTable({
-    
-		 
-      'paging'      : true,
-      'lengthChange': true,
-      'searching'   : true,
-      'ordering'    : false,
-      'info'        : true,
-      'autoWidth'   : false
-		
-		    })
-			
-			
-	$('#transaksi').DataTable({
-    
-		 
-      'paging'      : true,
-      'lengthChange': true,
-      'searching'   : true,
-      'ordering'    : false,
-      'info'        : true,
-      'autoWidth'   : false
-		
-		    })
-	
-    } );
-  </script>
-  
-  
-  <script type="text/javascript">
-    jQuery(document).ready(function($){
-        $(function(){
-    $('#Myform').submit(function() {
-        $.ajax({
-            type: 'POST',
-            url: 'page/laporan/export_laporan_transaksi_excel.php',
-            data: $(this).serialize(),
-            success: function(data) {
-             $(".tampung").html(data);
-             $('.table').DataTable();
+  $('#datatables, #anggota, #pengguna, #transaksi').DataTable();
 
-            }
-        });
-
-        return false;
-         e.preventDefault();
-        });
+  // Form "Tampilkan" di halaman laporan: muat tabel hasil filter tanpa pindah halaman
+  var laporan = {
+    Myform: ['export_laporan_transaksi_excel.php', '.tampung'],
+    Myform1: ['export_laporan_buku_excel.php', '.tampung1'],
+    Myform2: ['export_laporan_transaksikembali_excel.php', '.tampung2'],
+    Myform3: ['export_laporan_bukuhilang_excel.php', '.tampung3'],
+    Myform4: ['export_laporan_gantirugi_excel.php', '.tampung4']
+  };
+  $.each(laporan, function (id, cfg) {
+    $('#' + id).on('submit', function (ev) {
+      ev.preventDefault();
+      $.post('page/laporan/' + cfg[0], $(this).serialize(), function (html) {
+        $(cfg[1]).html(html).find('.table').DataTable();
+      });
     });
+  });
 });
 </script>
-
-
- <script type="text/javascript">
-    jQuery(document).ready(function($){
-        $(function(){
-    $('#Myform1').submit(function() {
-        $.ajax({
-            type: 'POST',
-            url: 'page/laporan/export_laporan_buku_excel.php',
-            data: $(this).serialize(),
-            success: function(data) {
-             $(".tampung1").html(data);
-             $('.table').DataTable();
-
-            }
-        });
-
-        return false;
-         e.preventDefault();
-        });
-    });
-});
-</script>
-
-
- <script type="text/javascript">
-    jQuery(document).ready(function($){
-        $(function(){
-    $('#Myform2').submit(function() {
-        $.ajax({
-            type: 'POST',
-            url: 'page/laporan/export_laporan_transaksikembali_excel.php',
-            data: $(this).serialize(),
-            success: function(data) {
-             $(".tampung2").html(data);
-             $('.table').DataTable();
-
-            }
-        });
-
-        return false;
-         e.preventDefault();
-        });
-    });
-});
-</script>
-  
-  
-<script type="text/javascript">
-    jQuery(document).ready(function($){
-        $(function(){
-    $('#Myform3').submit(function() {
-        $.ajax({
-            type: 'POST',
-            url: 'page/laporan/export_laporan_bukuhilang_excel.php',
-            data: $(this).serialize(),
-            success: function(data) {
-             $(".tampung3").html(data);
-             $('.table').DataTable();
-
-            }
-        });
-
-        return false;
-         e.preventDefault();
-        });
-    });
-});
-</script>
-
-<script type="text/javascript">
-    jQuery(document).ready(function($){
-        $(function(){
-    $('#Myform4').submit(function() {
-        $.ajax({
-            type: 'POST',
-            url: 'page/laporan/export_laporan_gantirugi_excel.php',
-            data: $(this).serialize(),
-            success: function(data) {
-             $(".tampung4").html(data);
-             $('.table').DataTable();
-
-            }
-        });
-
-        return false;
-         e.preventDefault();
-        });
-    });
-});
-</script>
-  
-
 </body>
 </html>
-
-
-
-

@@ -157,20 +157,23 @@ INSERT INTO `tb_lokasibuku` (`id`, `lokasi`) VALUES
 
 CREATE TABLE `tb_pengguna` (
   `id` int(11) NOT NULL,
-  `username` varchar(100) NOT NULL,
   `nama` varchar(100) NOT NULL,
-  `password` varchar(50) NOT NULL,
-  `level` varchar(20) NOT NULL,
-  `foto` varchar(25) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+  `username` varchar(50) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `level` enum('admin','petugas') NOT NULL,
+  `foto` varchar(255) NOT NULL DEFAULT 'user_default.png'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- Dumping data untuk tabel `tb_pengguna`
+-- Login awal: admin / admin123, petugas / petugas123 (segera ganti setelah instalasi)
 --
 
-INSERT INTO `tb_pengguna` (`id`, `username`, `nama`, `password`, `level`, `foto`) VALUES
-(16, 'admin', 'admin', '21232f297a57a5a743894a0e4a801fc3', 'admin', 'teacher4.png'),
-(17, 'petugas', 'petugas', 'afb91ef692fd08c445e8cb1bab2ccf9c', 'petugas', 'teacher4.png');
+INSERT INTO `tb_pengguna` (`id`, `nama`, `username`, `email`, `password`, `level`, `foto`) VALUES
+(1, 'Administrator', 'admin', 'admin@epustaka.local', '$2y$10$ijb68SuYYprHMYGaY1yuZuhkFj4pLScqe3XfWr8/RhlEfZvtlejbS', 'admin', 'teacher4.png'),
+(2, 'Petugas', 'petugas', 'petugas@epustaka.local', '$2y$10$zkT4r5giIW2hciSAGdcRcO07gsCdmXS.uR0ikFJWLklnuY/k4iANS', 'petugas', 'teacher4.png');
+
 
 -- --------------------------------------------------------
 
@@ -187,7 +190,8 @@ CREATE TABLE `tb_transaksi` (
   `tanggal_kembali` date DEFAULT NULL,
   `lambat` varchar(100) DEFAULT NULL,
   `denda` varchar(100) DEFAULT NULL,
-  `status` enum('Pinjam','Kembali','Hilang','Lunas') DEFAULT NULL
+  `status` enum('Pinjam','Kembali','Hilang','Lunas') DEFAULT NULL,
+  `ganti_rugi` int(11) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
@@ -242,7 +246,9 @@ ALTER TABLE `tb_lokasibuku`
 -- Indeks untuk tabel `tb_pengguna`
 --
 ALTER TABLE `tb_pengguna`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `username` (`username`),
+  ADD UNIQUE KEY `email` (`email`);
 
 --
 -- Indeks untuk tabel `tb_transaksi`
@@ -276,7 +282,7 @@ ALTER TABLE `tb_lokasibuku`
 -- AUTO_INCREMENT untuk tabel `tb_pengguna`
 --
 ALTER TABLE `tb_pengguna`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT untuk tabel `tb_transaksi`

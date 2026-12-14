@@ -99,7 +99,8 @@
 								$lokasi= $_FILES['foto']['tmp_name'];
 								
 								if (!empty($lokasi)) {
-								$upload= move_uploaded_file($lokasi, "img/".$foto);
+								$foto = simpan_foto($_FILES['foto']);
+								if (!$foto) { echo "<script>alert('Foto harus berupa gambar JPG/PNG/GIF/WEBP maks. 2 MB!');</script>"; return; }
 								
 								
 								

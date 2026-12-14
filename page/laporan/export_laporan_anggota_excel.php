@@ -1,10 +1,11 @@
- <?php
+<?php session_start(); if (empty($_SESSION['admin']) && empty($_SESSION['petugas'])) { http_response_code(403); exit('Akses ditolak'); } ?>
+<?php
 	
 	
 
 	include "../../function.php";
 
-	$koneksi = new mysqli("localhost","root","","db_perpustakaan1");
+	$koneksi = new mysqli("localhost","root","","db_perpustakaan");
 
 	
 	
