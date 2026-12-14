@@ -51,14 +51,14 @@ $tanggal_kembali = date("Y-m-d", $tujuh_hari);
 						<label for="">Tanggal Pinjam</label>
 						<div class="form-group">
 							<div class="form-line">
-								<input type="date" name="tanggal_pinjam" class="form-control" value="<?php echo isset($_POST['tanggal_pinjam']) ? $_POST['tanggal_pinjam'] : $tanggal_pinjam; ?>">
+								<input type="date" name="tanggal_pinjam" class="form-control" value="<?php echo e($raw_post['tanggal_pinjam'] ?? $tanggal_pinjam); ?>">
 							</div>
 						</div>
 
 						<label for="">Tanggal Kembali</label>
 						<div class="form-group">
 							<div class="form-line">
-								<input type="date" name="tanggal_kembali" class="form-control" value="<?php echo isset($_POST['tanggal_kembali']) ? $_POST['tanggal_kembali'] : $tanggal_kembali; ?>">
+								<input type="date" name="tanggal_kembali" class="form-control" value="<?php echo e($raw_post['tanggal_kembali'] ?? $tanggal_kembali); ?>">
 							</div>
 						</div>
 
