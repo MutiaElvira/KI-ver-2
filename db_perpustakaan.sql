@@ -162,7 +162,8 @@ CREATE TABLE `tb_pengguna` (
   `email` varchar(100) NOT NULL,
   `password` varchar(255) NOT NULL,
   `level` enum('admin','petugas') NOT NULL,
-  `foto` varchar(255) NOT NULL DEFAULT 'user_default.png'
+  `foto` varchar(255) NOT NULL DEFAULT 'user_default.png',
+  `status` enum('aktif','nonaktif') NOT NULL DEFAULT 'aktif'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
@@ -170,9 +171,9 @@ CREATE TABLE `tb_pengguna` (
 -- Login awal: admin / admin123, petugas / petugas123 (segera ganti setelah instalasi)
 --
 
-INSERT INTO `tb_pengguna` (`id`, `nama`, `username`, `email`, `password`, `level`, `foto`) VALUES
-(1, 'Administrator', 'admin', 'admin@epustaka.local', '$2y$10$ijb68SuYYprHMYGaY1yuZuhkFj4pLScqe3XfWr8/RhlEfZvtlejbS', 'admin', 'teacher4.png'),
-(2, 'Petugas', 'petugas', 'petugas@epustaka.local', '$2y$10$zkT4r5giIW2hciSAGdcRcO07gsCdmXS.uR0ikFJWLklnuY/k4iANS', 'petugas', 'teacher4.png');
+INSERT INTO `tb_pengguna` (`id`, `nama`, `username`, `email`, `password`, `level`, `foto`, `status`) VALUES
+(1, 'Administrator', 'admin', 'admin@epustaka.local', '$2y$10$ijb68SuYYprHMYGaY1yuZuhkFj4pLScqe3XfWr8/RhlEfZvtlejbS', 'admin', 'teacher4.png', 'aktif'),
+(2, 'Petugas', 'petugas', 'petugas@epustaka.local', '$2y$10$zkT4r5giIW2hciSAGdcRcO07gsCdmXS.uR0ikFJWLklnuY/k4iANS', 'petugas', 'teacher4.png', 'aktif');
 
 
 -- --------------------------------------------------------
@@ -289,6 +290,32 @@ ALTER TABLE `tb_pengguna`
 --
 ALTER TABLE `tb_transaksi`
   MODIFY `id` int(9) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=250;
+
+-- Tabel pendukung versi A5
+CREATE TABLE IF NOT EXISTS tb_login_attempt (
+  attempt_key varchar(64) NOT NULL PRIMARY KEY,
+  account_id int DEFAULT NULL,
+  username varchar(100) NOT NULL,
+  ip_address varchar(45) NOT NULL,
+  failed_attempt int NOT NULL DEFAULT 0,
+  lock_until datetime DEFAULT NULL,
+  last_attempt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tb_audit_log (
+  id bigint AUTO_INCREMENT PRIMARY KEY,
+  user_id int DEFAULT NULL,
+  user_level varchar(20) NOT NULL DEFAULT 'guest',
+  action varchar(50) NOT NULL,
+  description text,
+  ip_address varchar(45) NOT NULL,
+  user_agent varchar(255) NOT NULL DEFAULT '',
+  url varchar(255) NOT NULL DEFAULT '',
+  referrer varchar(255) NOT NULL DEFAULT '',
+  status varchar(20) NOT NULL DEFAULT 'SUCCESS',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -1,11 +1,21 @@
 
 
 <?php
- $id = $_GET['id'];
- $sql2 = $koneksi->query("select * from tb_pengguna where id = '$id'");
- $tampil = $sql2->fetch_assoc();
- 
+ $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+ if ($id === false) {
+     include "404.php";
+     return;
+ }
+ $sql2 = $koneksi->prepare("SELECT * FROM tb_pengguna WHERE id=?");
+ $sql2->bind_param("i", $id);
+ $sql2->execute();
+ $tampil = $sql2->get_result()->fetch_assoc();
+ if (!$tampil) {
+     include "404.php";
+     return;
+ }
  $level = $tampil['level'];
+ $status = $tampil['status'] ?? 'aktif';
 
  
  
@@ -60,6 +70,13 @@
                                     </select>
                             </div>
 							</div>
+							<label>Status Akun</label>
+							<div class="form-group">
+								<select name="status" class="form-control" required>
+									<option value="aktif" <?= $status === 'aktif' ? 'selected' : '' ?>>Aktif</option>
+									<option value="nonaktif" <?= $status === 'nonaktif' ? 'selected' : '' ?>>Nonaktif</option>
+								</select>
+							</div>
 							
 							<label for="">Foto</label>
                             <div class="form-group">
@@ -92,8 +109,8 @@
 								
 								$username= $_POST['username'];
 								$nama= $_POST['nama'];
-								
 								$level= $_POST['level'];
+								$status= $_POST['status'] === 'nonaktif' ? 'nonaktif' : 'aktif';
 								
 								$foto= $_FILES['foto']['name'];
 								$lokasi= $_FILES['foto']['tmp_name'];
@@ -104,9 +121,12 @@
 								
 								
 								
-								$sql = $koneksi->query("update tb_pengguna set username='$username', nama='$nama', level='$level', foto='$foto' where id='$id'"); 
+								$sql = $koneksi->prepare("UPDATE tb_pengguna SET username=?, nama=?, level=?, status=?, foto=? WHERE id=?");
+								$sql->bind_param("sssssi", $username, $nama, $level, $status, $foto, $id);
+								$sql->execute();
 								
 								if ($sql) {
+									audit_log('UPDATE', 'Ubah status akun pengguna ID ' . $id . ' menjadi ' . $status, 'SUCCESS', $koneksi);
 									?>
 									
 										<script type="text/javascript">
@@ -121,7 +141,9 @@
 								
 								else {
 									
-								$sql = $koneksi->query("update tb_pengguna set username='$username', nama='$nama', level='$level' where id='$id'"); 
+								$sql = $koneksi->prepare("UPDATE tb_pengguna SET username=?, nama=?, level=?, status=? WHERE id=?");
+								$sql->bind_param("ssssi", $username, $nama, $level, $status, $id);
+								$sql->execute();
 								
 								if ($sql) {
 									?>

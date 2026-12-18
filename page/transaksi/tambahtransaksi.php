@@ -72,29 +72,48 @@ $tanggal_kembali = date("Y-m-d", $tujuh_hari);
 
 						$buku = $_POST['buku'];
 						$pecah_buku = explode(".", $buku);
-						$id = $pecah_buku[0];
-						$judul = $pecah_buku[1];
+						$id = filter_var($pecah_buku[0], FILTER_VALIDATE_INT);
+						$judul = $pecah_buku[1] ?? '';
 
 						$nama = $_POST['nama'];
 						$pecah_nama = explode(".", $nama);
-						$nis = $pecah_nama[0];
-						$nama = $pecah_nama[1];
+						$nis = filter_var($pecah_nama[0], FILTER_VALIDATE_INT);
+						$nama = $pecah_nama[1] ?? '';
 
-						$sql = $koneksi->query("SELECT * FROM tb_buku WHERE judul='$judul'");
-						$data = $sql->fetch_assoc();
-						$sisa = $data['jumlah_buku'];
+						if ($id === false || $nis === false) {
+							echo "<script>alert('Data buku atau anggota tidak valid.');</script>";
+						} else {
+							$stok_stmt = $koneksi->prepare("SELECT judul, jumlah_buku FROM tb_buku WHERE id=?");
+							$stok_stmt->bind_param("i", $id);
+							$stok_stmt->execute();
+							$data = $stok_stmt->get_result()->fetch_assoc();
+							$sisa = (int) ($data['jumlah_buku'] ?? 0);
+							$judul = $data['judul'] ?? $judul;
 
 						if ($sisa <= 0) {
+							audit_log('BORROW_DENIED', 'Peminjaman ditolak: stok habis, buku ID ' . $id, 'DENIED', $koneksi);
 							echo "<script>alert('Stok Buku Habis! Transaksi Tidak Dapat Dilakukan.'); window.location.href='?page=transaksi&aksi=tambahtransaksi';</script>";
 						} else {
-							$total_pinjam = $koneksi->query("SELECT * FROM tb_transaksi WHERE nama='$nama' AND status='Pinjam'");
-							if (mysqli_num_rows($total_pinjam) >= 2) {
+							$total_stmt = $koneksi->prepare("SELECT COUNT(*) AS total FROM tb_transaksi WHERE nis=? AND status='Pinjam'");
+							$nis_string = (string) $nis;
+							$total_stmt->bind_param("s", $nis_string);
+							$total_stmt->execute();
+							$total_pinjam = (int) $total_stmt->get_result()->fetch_assoc()['total'];
+							if ($total_pinjam >= 2) {
+								audit_log('BORROW_DENIED', 'Peminjaman ditolak: anggota sudah meminjam 2 buku, NIS ' . $nis, 'DENIED', $koneksi);
 								echo "<script>alert('Anda sudah meminjam buku!'); window.location.href='?page=transaksi';</script>";
 							} else {
-								$koneksi->query("INSERT INTO tb_transaksi(judul, nis, nama, tanggal_pinjam, tanggal_kembali, status) VALUES('$judul','$nis','$nama','$tanggal_pinjam','$tanggal_kembali','Pinjam')");
-								$koneksi->query("UPDATE tb_buku SET jumlah_buku=jumlah_buku-1 WHERE id='$id'");
+								$status = 'Pinjam';
+								$insert_stmt = $koneksi->prepare("INSERT INTO tb_transaksi(judul, nis, nama, tanggal_pinjam, tanggal_kembali, status) VALUES (?, ?, ?, ?, ?, ?)");
+								$insert_stmt->bind_param("ssssss", $judul, $nis_string, $nama, $tanggal_pinjam, $tanggal_kembali, $status);
+								$insert_stmt->execute();
+								$update_stmt = $koneksi->prepare("UPDATE tb_buku SET jumlah_buku=jumlah_buku-1 WHERE id=? AND jumlah_buku>0");
+								$update_stmt->bind_param("i", $id);
+								$update_stmt->execute();
+								audit_log('CREATE', 'Tambah peminjaman buku ' . $judul . ' untuk NIS ' . $nis, 'SUCCESS', $koneksi);
 								echo "<script>alert('Transaksi Berhasil!'); window.location.href='?page=transaksi';</script>";
 							}
+						}
 						}
 					}
 					?>

@@ -1,19 +1,14 @@
 <?php
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-error_reporting(E_ALL ^ (E_NOTICE | E_WARNING | E_DEPRECATED));
-session_start();
-
 include "function.php";
+start_secure_session();
+require_login();
+request_log();
+ensure_a5_tables(db_connect());
 
 $user_id = $_SESSION['admin'] ?? $_SESSION['petugas'] ?? null;
-if (!$user_id) {
-	header("location:login.php");
-	exit; // tanpa exit, halaman admin tetap terkirim ke browser
-}
 $is_admin = !empty($_SESSION['admin']);
 
-$koneksi = new mysqli("localhost", "root", "", "db_perpustakaan");
-$koneksi->set_charset("utf8mb4");
+$koneksi = db_connect();
 
 // shortcut: escape semua input GET/POST sekali di sini karena halaman lama menyusun SQL dengan string.
 // Halaman yang pakai prepared statement membaca $raw_post. Upgrade: ganti tiap query ke prepared statement.
@@ -52,7 +47,20 @@ $aksi = $_GET['aksi'] ?? '';
 if ($page === '') $page = 'home';
 $route = $routes[$page] ?? null;
 $file = $route[2][$aksi] ?? null;
-if ($route && $route[3] && !$is_admin) $file = null;
+if ($route && $route[3] && !$is_admin) {
+	audit_log('ACCESS_DENIED', 'Pelanggaran akses URL lintas role: page=' . $page, 'DENIED', $koneksi);
+	include "403.php";
+	exit;
+}
+if (!$route) {
+	audit_log('NOT_FOUND', 'URL tidak ditemukan: ' . ($_SERVER['REQUEST_URI'] ?? ''), 'NOT_FOUND', $koneksi);
+	include "404.php";
+	exit;
+}
+if ($route && $file === null) {
+	include "404.php";
+	exit;
+}
 
 $hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 $bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -107,6 +115,7 @@ function menu($page, $routes, $aktif) {
                 <strong><?= e($user['nama']) ?></strong>
                 <small>@<?= e($user['username']) ?> · <?= e(ucfirst($user['level'])) ?></small>
               </li>
+              <li><a href="lock.php"><i class="fa fa-lock"></i> Lock Screen</a></li>
               <li><a href="logout.php" onclick="return confirm('Keluar dari E-Pustaka?')"><i class="fa fa-sign-out"></i> Keluar</a></li>
             </ul>
           </li>

@@ -20,6 +20,7 @@
 											<th>Username</th>
                                             <th>Nama</th>
                                             <th>Level</th>
+                                            <th>Status</th>
                                             <th>Foto</th>
 											
 											
@@ -42,6 +43,7 @@
                                             <td><?php echo e($data['username']) ?></td>
 											<td><?php echo e($data['nama']) ?></td>
 											<td><?php echo e($data['level']) ?></td>
+											<td><?php echo e($data['status']) ?></td>
 											<td><img src="img/<?php echo e($data['foto']) ?>"width="50" height="50" alt=""> </td>
 										
 											
