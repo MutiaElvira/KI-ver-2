@@ -4,11 +4,7 @@ start_secure_session();
 request_log();
 
 if (!empty($_SESSION['admin']) || !empty($_SESSION['petugas'])) {
-    if (!empty($_SESSION['screen_locked'])) {
-        header("Location: lock.php");
-    } else {
-        header("Location: index.php");
-    }
+    header("Location: " . (!empty($_SESSION['screen_locked']) ? "lock.php" : "index.php"));
     exit;
 }
 
@@ -39,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $attempt_stmt->bind_param("s", $attempt_key);
     $attempt_stmt->execute();
     $attempt = $attempt_stmt->get_result()->fetch_assoc();
+
     if ($attempt && $attempt['lock_until']) {
         $lock_until = strtotime($attempt['lock_until']);
         if ($lock_until > time()) {
@@ -51,12 +48,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($error === "" && $data && ($data['status'] ?? 'aktif') !== 'aktif') {
         $error = "Akun tidak aktif. Hubungi administrator.";
         $description = "Percobaan login akun nonaktif: " . $username_input;
+        $level = $data['level'];
         $log_stmt = $koneksi->prepare("
             INSERT INTO tb_audit_log
                 (user_id, user_level, action, description, ip_address, user_agent, url, referrer, status)
             VALUES (?, ?, 'LOGIN_FAILED', ?, ?, ?, ?, ?, 'DENIED')
         ");
-        $level = $data['level'];
         $log_stmt->bind_param("issssss", $account_id, $level, $description, $ip_address, $user_agent, $request_uri, $referrer);
         $log_stmt->execute();
     }
@@ -96,12 +93,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $description = "Percobaan login gagal: " . $username_input;
+        $guest_id = null;
         $log_stmt = $koneksi->prepare("
             INSERT INTO tb_audit_log
                 (user_id, user_level, action, description, ip_address, user_agent, url, referrer, status)
             VALUES (?, 'guest', 'LOGIN_FAILED', ?, ?, ?, ?, ?, 'DENIED')
         ");
-        $guest_id = null;
         $log_stmt->bind_param("isssss", $guest_id, $description, $ip_address, $user_agent, $request_uri, $referrer);
         $log_stmt->execute();
 
@@ -127,12 +124,65 @@ $jumlah_anggota = (int) $koneksi->query("SELECT COUNT(*) FROM tb_anggota")->fetc
 ?>
 <!DOCTYPE html>
 <html lang="id">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Masuk · E-Pustaka</title>
-<link rel="stylesheet" href="dist/css/epustaka.css"></head>
-<body>
-<main><h1>Masuk E-Pustaka</h1>
-<?php if ($error !== ""): ?><p role="alert"><?= e($error) ?></p><?php endif; ?>
-<form method="post"><label>Username atau email</label><input type="text" name="username" value="<?= e($username_input) ?>" required>
-<label>Password</label><input type="password" name="password" required><button type="submit">Masuk</button></form>
-<p>Total buku: <?= $jumlah_buku ?> | Total anggota: <?= $jumlah_anggota ?></p></main>
-</body></html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk · E-Pustaka</title>
+    <link rel="icon" href="img/favicon.png">
+    <link rel="stylesheet" href="bower_components/font-awesome/css/font-awesome.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="dist/css/epustaka.css">
+</head>
+<body class="login-page-ep">
+
+<main class="login-shell">
+    <section class="login-art" aria-hidden="true">
+        <div class="brand"><i class="fa fa-bookmark"></i> E<em>-</em>Pustaka</div>
+        <blockquote>
+            “Buku adalah jendela dunia,<br>dan perpustakaan adalah <em>pintunya</em>.”
+        </blockquote>
+        <div class="shelf">
+            <?php foreach ([['#c8553d', 78], ['#2f6f5e', 92], ['#e0b04f', 64], ['#1f2a2e', 86], ['#8a5a44', 72], ['#4f7a9a', 96], ['#c8553d', 58], ['#2f6f5e', 82], ['#e0b04f', 70]] as [$warna, $tinggi]): ?>
+                <span style="background:<?= $warna ?>;height:<?= $tinggi ?>%"></span>
+            <?php endforeach; ?>
+        </div>
+        <div class="login-stats">
+            <div><strong><?= $jumlah_buku ?></strong><span>judul buku</span></div>
+            <div><strong><?= $jumlah_anggota ?></strong><span>anggota</span></div>
+        </div>
+        <p class="school">SMP At Tin · Universitas Muhammadiyah Purwokerto</p>
+    </section>
+
+    <section class="login-form">
+        <form method="post" autocomplete="on">
+            <span class="eyebrow">Ruang Petugas</span>
+            <h1>Selamat datang kembali</h1>
+            <p class="muted">Masuk untuk mengelola koleksi dan sirkulasi perpustakaan.</p>
+
+            <?php if ($error !== ""): ?>
+                <div class="alert-ep" role="alert"><i class="fa fa-exclamation-circle"></i> <?= e($error) ?></div>
+            <?php endif; ?>
+
+            <label for="username">Username atau email</label>
+            <div class="field">
+                <i class="fa fa-user-o"></i>
+                <input id="username" type="text" name="username" value="<?= e($username_input) ?>" placeholder="mis. admin" required autofocus>
+            </div>
+
+            <label for="password">Password</label>
+            <div class="field">
+                <i class="fa fa-lock"></i>
+                <input id="password" type="password" name="password" placeholder="••••••••" required>
+                <button type="button" class="toggle-pass" aria-label="Tampilkan password"
+                        onclick="var p=document.getElementById('password');p.type=p.type==='password'?'text':'password';this.firstChild.className='fa '+(p.type==='password'?'fa-eye':'fa-eye-slash')"><i class="fa fa-eye"></i></button>
+            </div>
+
+            <button type="submit" class="btn-ep">Masuk <i class="fa fa-arrow-right"></i></button>
+            <p class="hint">Hak akses (admin/petugas) dikenali otomatis dari akun Anda.</p>
+        </form>
+    </section>
+</main>
+
+</body>
+</html>
