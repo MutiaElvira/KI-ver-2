@@ -43,6 +43,7 @@ $kelas = isset($tampil['kelas']) ? $tampil['kelas'] : '';
             <div class="col-md-12">
                 <div class="body">
                     <form method="POST">
+                    <?= csrf_field() ?>
 
                         <label for="">NIS</label>
                         <div class="form-group">

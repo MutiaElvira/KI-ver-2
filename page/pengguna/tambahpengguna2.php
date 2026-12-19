@@ -9,6 +9,7 @@
             <div class="col-md-12">
                 <div class="body">
                     <form method="POST" enctype="multipart/form-data">
+                    <?= csrf_field() ?>
                         
                         <label for="">Username / Email</label>
                         <div class="form-group">

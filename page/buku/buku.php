@@ -60,7 +60,11 @@
 							
 							
 							<a href="?page=buku&aksi=ubah&id=<?php echo e($data['id']) ?>" class="btn btn-success" >Ubah</a>
-							<a onclick="return confirm('Apakah anda yakin akan menghapus data ini?')" href="?page=buku&aksi=hapus&id=<?php echo e($data['id']) ?>" class="btn btn-danger" >Hapus</a>
+							<form method="POST" action="?page=buku&aksi=hapus" style="display:inline" onsubmit="return confirm('Apakah anda yakin akan menghapus data ini?')">
+								<?= csrf_field() ?>
+								<input type="hidden" name="id" value="<?= e($data['id']) ?>">
+								<button type="submit" class="btn btn-danger">Hapus</button>
+							</form>
 							</td>
 							
 						</td>

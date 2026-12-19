@@ -53,7 +53,11 @@
 											<td>
 												<a href="?page=pengguna&aksi=ubahpengguna&id=<?php echo (int) $data['id'] ?>" class="btn btn-success btn-sm">Ubah / Status</a>
 												<?php if ((int) $data['id'] !== (int) $user_id): ?>
-												<a onclick="return confirm('Apakah anda yakin akan menghapus pengguna ini?')" href="?page=pengguna&aksi=hapuspengguna&id=<?php echo (int) $data['id'] ?>" class="btn btn-danger btn-sm">Hapus</a>
+												<form method="POST" action="?page=pengguna&aksi=hapuspengguna" style="display:inline" onsubmit="return confirm('Apakah anda yakin akan menghapus pengguna ini?')">
+													<?= csrf_field() ?>
+													<input type="hidden" name="id" value="<?= (int) $data['id'] ?>">
+													<button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+												</form>
 												<?php endif; ?>
 											</td>
 											

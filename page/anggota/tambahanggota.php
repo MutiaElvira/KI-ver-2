@@ -17,6 +17,7 @@
 							<div class="body">
 							
 							<form method="POST">
+							<?= csrf_field() ?>
 							
 							<label for="">NIS</label>
                             <div class="form-group">

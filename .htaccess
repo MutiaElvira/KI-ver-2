@@ -5,8 +5,8 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ 404.php [L]
 
-ErrorDocument 403 /kp/403.php
-ErrorDocument 404 /kp/404.php
+ErrorDocument 403 /KI-ver-2-revisi-part2/403.php
+ErrorDocument 404 /KI-ver-2-revisi-part2/404.php
 
 <FilesMatch "^(log\.txt|db_perpustakaan\.sql|function\.php|\.gitignore|\.htaccess)$">
     Require all denied

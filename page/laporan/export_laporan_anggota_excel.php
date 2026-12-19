@@ -8,6 +8,11 @@ if (empty($_SESSION['admin']) && empty($_SESSION['kepala'])) {
     http_response_code(403);
     exit('Akses ditolak');
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validate_csrf()) {
+    audit_log('CSRF_DENIED', 'Export laporan anggota ditolak karena CSRF token tidak valid', 'DENIED', $koneksi);
+    http_response_code(403);
+    exit('Permintaan ditolak: token keamanan tidak valid.');
+}
 audit_log('EXPORT', 'Mengunduh Excel Laporan Data Anggota', 'SUCCESS', $koneksi);
 
 	header("Content-type: application/vnd-ms-excel");

@@ -28,6 +28,7 @@
 							<div class="body">
 							
 							<form method="POST">
+							<?= csrf_field() ?>
 							
 							<label for="">Judul Buku</label>
                             <div class="form-group">

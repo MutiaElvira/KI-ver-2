@@ -1,6 +1,10 @@
 ﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 <?php
-$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+	http_response_code(405);
+	exit('Metode tidak diizinkan');
+}
+$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 if ($id === false) { include "404.php"; return; }
 
 $cek = $koneksi->prepare("SELECT judul FROM tb_buku WHERE id=?");

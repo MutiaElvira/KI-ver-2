@@ -36,6 +36,7 @@
 							<div class="body">
 
 							<form method="POST" enctype="multipart/form-data">
+							<?= csrf_field() ?>
 							
 							<label for="">Username</label>
                             <div class="form-group">

@@ -1,6 +1,10 @@
 ﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 <?php
-$nis = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+	http_response_code(405);
+	exit('Metode tidak diizinkan');
+}
+$nis = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 if ($nis === false) { include "404.php"; return; }
 
 $cek = $koneksi->prepare("SELECT nama FROM tb_anggota WHERE nis=?");

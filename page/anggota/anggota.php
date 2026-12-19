@@ -60,7 +60,11 @@
 							
 							
 							<a href="?page=anggota&aksi=ubahanggota&id=<?php echo e($data['nis']) ?>" class="btn btn-success" >Ubah</a>
-							<a onclick="return confirm('Apakah anda yakin akan menghapus data ini?')" href="?page=anggota&aksi=hapusanggota&id=<?php echo e($data['nis']) ?>" class="btn btn-danger" >Hapus</a>
+							<form method="POST" action="?page=anggota&aksi=hapusanggota" style="display:inline" onsubmit="return confirm('Apakah anda yakin akan menghapus data ini?')">
+								<?= csrf_field() ?>
+								<input type="hidden" name="id" value="<?= e($data['nis']) ?>">
+								<button type="submit" class="btn btn-danger">Hapus</button>
+							</form>
 							</td>
 							
 						</td>

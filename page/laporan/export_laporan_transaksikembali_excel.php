@@ -8,6 +8,11 @@ if (empty($_SESSION['admin']) && empty($_SESSION['kepala'])) {
     http_response_code(403);
     exit('Akses ditolak');
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validate_csrf()) {
+    audit_log('CSRF_DENIED', 'Export laporan pengembalian ditolak karena CSRF token tidak valid', 'DENIED', $koneksi);
+    http_response_code(403);
+    exit('Permintaan ditolak: token keamanan tidak valid.');
+}
 ?>
 <?php
 if (isset($_POST['submit']))
@@ -41,7 +46,8 @@ if (isset($_POST['submit']))
 	
 	<?php
 		$no = 1;
-		$sql = $koneksi->query("select * from tb_transaksi where status='Kembali' and MONTH(tanggal_pinjam) = '$bln' and YEAR(tanggal_pinjam) = '$thn'");
+		$stmt = $koneksi->prepare("SELECT * FROM tb_transaksi WHERE status=? AND MONTH(tanggal_pinjam)=? AND YEAR(tanggal_pinjam)=?");
+		$status = 'Kembali'; $stmt->bind_param("sii", $status, $bln, $thn); $stmt->execute(); $sql = $stmt->get_result();
 			while ($data = $sql->fetch_assoc()) {
 									
 	
@@ -122,7 +128,8 @@ if (isset($_POST['submit']))
 		
 		<?php
 		$no = 1;
-		$sql = $koneksi->query("select * from tb_transaksi where status='Kembali' and YEAR(tanggal_pinjam) = '$thn'");
+		$stmt = $koneksi->prepare("SELECT * FROM tb_transaksi WHERE status=? AND YEAR(tanggal_pinjam)=?");
+		$status = 'Kembali'; $stmt->bind_param("si", $status, $thn); $stmt->execute(); $sql = $stmt->get_result();
 		while ($data = $sql->fetch_assoc()) {
 									
 		?>
@@ -199,7 +206,8 @@ if (isset($_POST['submit']))
 		
 		<?php
 		$no = 1;
-		$sql = $koneksi->query("select * from tb_transaksi where status='Kembali' and MONTH(tanggal_pinjam) = '$bln' and YEAR(tanggal_pinjam) = '$thn'");
+		$stmt = $koneksi->prepare("SELECT * FROM tb_transaksi WHERE status=? AND MONTH(tanggal_pinjam)=? AND YEAR(tanggal_pinjam)=?");
+		$status = 'Kembali'; $stmt->bind_param("sii", $status, $bln, $thn); $stmt->execute(); $sql = $stmt->get_result();
 			while ($data = $sql->fetch_assoc()) {
 									
 		?>

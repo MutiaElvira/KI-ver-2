@@ -20,6 +20,10 @@ $request_uri = $_SERVER['REQUEST_URI'] ?? '';
 $referrer = $_SERVER['HTTP_REFERER'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!validate_csrf()) {
+        $error = "Permintaan login ditolak: token keamanan tidak valid.";
+        audit_log('CSRF_DENIED', 'Percobaan login ditolak karena CSRF token tidak valid', 'DENIED', $koneksi);
+    } else {
     $username_input = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
@@ -133,6 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $save_attempt->bind_param("sissis", $attempt_key, $account_id, $username_input, $ip_address, $failed_attempt, $lock_until);
         $save_attempt->execute();
     }
+    }
 }
 
 $jumlah_buku = (int) $koneksi->query("SELECT COUNT(*) FROM tb_buku")->fetch_row()[0];
@@ -172,6 +177,7 @@ $jumlah_anggota = (int) $koneksi->query("SELECT COUNT(*) FROM tb_anggota")->fetc
 
     <section class="login-form">
         <form method="post" autocomplete="on">
+            <?= csrf_field() ?>
             <span class="eyebrow">Ruang Petugas</span>
             <h1>Selamat datang kembali</h1>
             <p class="muted">Masuk untuk mengelola koleksi dan sirkulasi perpustakaan.</p>

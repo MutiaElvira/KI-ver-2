@@ -8,6 +8,11 @@ if (empty($_SESSION['admin']) && empty($_SESSION['kepala'])) {
     http_response_code(403);
     exit('Akses ditolak');
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validate_csrf()) {
+    audit_log('CSRF_DENIED', 'Export laporan buku ditolak karena CSRF token tidak valid', 'DENIED', $koneksi);
+    http_response_code(403);
+    exit('Permintaan ditolak: token keamanan tidak valid.');
+}
 ?>
 <?php
 if (isset($_POST['submit']))
@@ -42,7 +47,10 @@ if (isset($_POST['submit']))
 	
 	<?php
 		$no = 1;
-		$sql = $koneksi->query("select * from tb_buku where MONTH(tanggal_input) = '$bln' and YEAR(tanggal_input) = '$thn'");
+		$stmt = $koneksi->prepare("SELECT * FROM tb_buku WHERE MONTH(tanggal_input)=? AND YEAR(tanggal_input)=?");
+		$stmt->bind_param("ii", $bln, $thn);
+		$stmt->execute();
+		$sql = $stmt->get_result();
 		while ($data = $sql->fetch_assoc()) {
 									
 
@@ -107,7 +115,10 @@ if (isset($_POST['submit']))
 		
 		<?php
 		$no = 1;
-		$sql = $koneksi->query("select * from tb_buku where YEAR(tanggal_input) = '$thn'");
+		$stmt = $koneksi->prepare("SELECT * FROM tb_buku WHERE YEAR(tanggal_input)=?");
+		$stmt->bind_param("i", $thn);
+		$stmt->execute();
+		$sql = $stmt->get_result();
 		while ($data = $sql->fetch_assoc()) {
 									
 		?>
@@ -164,7 +175,10 @@ if (isset($_POST['submit']))
 		
 		<?php
 		$no = 1;
-		$sql = $koneksi->query("select * from tb_buku where MONTH(tanggal_input) = '$bln' and YEAR(tanggal_input) = '$thn'");
+		$stmt = $koneksi->prepare("SELECT * FROM tb_buku WHERE MONTH(tanggal_input)=? AND YEAR(tanggal_input)=?");
+		$stmt->bind_param("ii", $bln, $thn);
+		$stmt->execute();
+		$sql = $stmt->get_result();
 			while ($data = $sql->fetch_assoc()) {
 									
 		?>

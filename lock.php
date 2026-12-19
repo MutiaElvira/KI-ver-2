@@ -31,6 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!validate_csrf()) {
+        audit_log('CSRF_DENIED', 'Percobaan membuka kunci ditolak karena CSRF token tidak valid', 'DENIED', $koneksi);
+        $error = "Permintaan ditolak: token keamanan tidak valid.";
+    } else {
     $password = $_POST['password'] ?? '';
     if (password_verify($password, $row['password'])) {
         unset($_SESSION['screen_locked']);
@@ -41,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     audit_log('UNLOCK_FAILED', 'Gagal membuka kunci layar: password salah', 'DENIED', $koneksi);
     $error = "Password salah.";
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -73,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="err"><i class="fa fa-exclamation-circle"></i> <?= e($error) ?></div>
         <?php endif; ?>
         <form method="post">
+            <?= csrf_field() ?>
             <input type="password" name="password" placeholder="Masukkan password untuk membuka" required autofocus>
             <button type="submit"><i class="fa fa-unlock"></i> Buka Kunci</button>
         </form>

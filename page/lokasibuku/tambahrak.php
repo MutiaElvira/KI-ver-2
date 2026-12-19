@@ -17,6 +17,7 @@
 							<div class="body">
 							
 							<form method="POST">
+							<?= csrf_field() ?>
 							
 							<label for="">Lokasi Buku</label>
                             <div class="form-group">

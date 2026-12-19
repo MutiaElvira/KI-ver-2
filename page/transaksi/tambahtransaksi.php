@@ -18,6 +18,7 @@ $tanggal_kembali = date("Y-m-d", $tujuh_hari);
 				<div class="body">
 
 					<form method="POST">
+					<?= csrf_field() ?>
 
 						<label for="">Judul Buku</label>
 						<div class="form-group">

@@ -24,7 +24,7 @@ function db_connect()
     if ($koneksi instanceof mysqli) {
         return $koneksi;
     }
-    $koneksi = @new mysqli("127.0.0.1", "root", "", "db_perpustakaan", 3306);
+    $koneksi = @new mysqli("127.0.0.1", "root", "", "db_perpusver2", 3307);
     if ($koneksi->connect_error) {
         die("Koneksi database gagal. Pastikan MySQL di XAMPP sudah berjalan.");
     }
@@ -43,6 +43,32 @@ function start_secure_session()
         ]);
         session_start();
     }
+}
+
+function csrf_token()
+{
+    start_secure_session();
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_field()
+{
+    return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function validate_csrf($rotate = false)
+{
+    start_secure_session();
+    $submitted = (string) ($_POST['csrf_token'] ?? '');
+    $session_token = (string) ($_SESSION['csrf_token'] ?? '');
+    $valid = $session_token !== '' && $submitted !== '' && hash_equals($session_token, $submitted);
+    if ($valid && $rotate) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $valid;
 }
 
 function current_user_id()

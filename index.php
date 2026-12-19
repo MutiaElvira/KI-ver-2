@@ -6,6 +6,13 @@ require_login();
 request_log();
 ensure_a5_tables(db_connect());
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validate_csrf()) {
+	$koneksi = db_connect();
+	audit_log('CSRF_DENIED', 'Permintaan POST ditolak karena CSRF token tidak valid', 'DENIED', $koneksi);
+	http_response_code(403);
+	exit('Permintaan ditolak: token keamanan tidak valid.');
+}
+
 $user_id = current_user_id();
 $user_level = current_user_level();
 $is_admin = $user_level === 'admin';

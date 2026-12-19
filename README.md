@@ -29,8 +29,10 @@ Level dibaca otomatis dari akun saat login.
 
 1. Pasang [XAMPP](https://www.apachefriends.org/) (PHP 8.x), lalu jalankan **Apache** dan **MySQL**.
 2. Salin folder proyek ke `C:\xampp\htdocs\`, misalnya `C:\xampp\htdocs\epustaka1`.
-3. Buka phpMyAdmin (`http://localhost/phpmyadmin`), buat database **`db_perpustakaan`**, lalu impor file `db_perpustakaan.sql`.
-4. Buka `http://localhost/epustaka1/login.php`.
+3. Buka phpMyAdmin (`http://localhost/phpmyadmin`), buat database **`db_perpusver2`**, lalu impor file `db_perpustakaan.sql`.
+4. Buka `http://localhost/KI-ver-2-revisi-part2/login.php`.
+
+Jika MySQL XAMPP menggunakan port 3307, pastikan koneksi di `function.php` menggunakan `3307`. Konfigurasi ini sudah disesuaikan untuk database `db_perpusver2`.
 
 Akun bawaan (**segera ganti setelah instalasi**):
 

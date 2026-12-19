@@ -13,6 +13,7 @@
 							<div class="body">
 							
 							<form method="POST" enctype="multipart/form-data">
+							<?= csrf_field() ?>
 							
 							<label for="">Username</label>
                             <div class="form-group">
@@ -73,10 +74,15 @@
 							<?php
 							
 							if (isset($_POST['simpan'])) {
+								if (!validate_csrf()) {
+									audit_log('CSRF_DENIED', 'Percobaan tambah pengguna lama ditolak karena CSRF token tidak valid', 'DENIED', $koneksi);
+									http_response_code(403);
+									exit('Permintaan ditolak: token keamanan tidak valid.');
+								}
 								
 								$username= $_POST['username'];
 								$nama= $_POST['nama'];
-								$password= md5($_POST['password']);
+								$password= password_hash($_POST['password'], PASSWORD_DEFAULT);
 								$level= $_POST['level'];
 								
 								$foto= $_FILES['foto']['name'];
@@ -85,9 +91,11 @@
 								
 								if ($upload) {
 								
-								$sql = $koneksi->query("insert into tb_pengguna (username, nama, password, level, foto) values('$username','$nama','$password','$level','$foto')");
+								$stmt = $koneksi->prepare("INSERT INTO tb_pengguna (username, nama, password, level, foto) VALUES (?, ?, ?, ?, ?)");
+								$stmt->bind_param("sssss", $username, $nama, $password, $level, $foto);
+								$ok = $stmt->execute();
 								
-								if ($sql) {
+								if ($ok) {
 									?>
 									
 										<script type="text/javascript">

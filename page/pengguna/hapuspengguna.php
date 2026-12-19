@@ -1,6 +1,10 @@
 ﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 <?php
-$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+	http_response_code(405);
+	exit('Metode tidak diizinkan');
+}
+$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 if ($id === false || $id === (int) $user_id) {
 	audit_log('DELETE_DENIED', 'Percobaan hapus pengguna tidak valid atau hapus akun sendiri (ID ' . (int) $id . ')', 'DENIED', $koneksi);
 	echo '<script>alert("Tidak dapat menghapus akun yang sedang aktif digunakan."); window.location.href="?page=pengguna";</script>';

@@ -16,6 +16,7 @@
         <tr>
             <td width="50%">
 <form action="page/laporan/export_laporan_buku_excel.php" method="post">
+<?= csrf_field() ?>
 	<div class="row form-group">
 
 		<div class="col-md-5">
