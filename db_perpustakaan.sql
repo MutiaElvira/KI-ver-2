@@ -174,7 +174,7 @@ CREATE TABLE `tb_pengguna` (
 INSERT INTO `tb_pengguna` (`id`, `nama`, `username`, `email`, `password`, `level`, `foto`, `status`) VALUES
 (1, 'Administrator', 'admin', 'admin@epustaka.local', '$2y$10$ijb68SuYYprHMYGaY1yuZuhkFj4pLScqe3XfWr8/RhlEfZvtlejbS', 'admin', 'teacher4.png', 'aktif'),
 (2, 'Petugas', 'petugas', 'petugas@epustaka.local', '$2y$10$zkT4r5giIW2hciSAGdcRcO07gsCdmXS.uR0ikFJWLklnuY/k4iANS', 'petugas', 'teacher4.png', 'aktif'),
-(3, 'Kepala Perpustakaan', 'kepala', 'kepala@epustaka.local', '$2y$10$ijb68SuYYprHMYGaY1yuZuhkFj4pLScqe3XfWr8/RhlEfZvtlejbS', 'kepala', 'teacher4.png', 'aktif');
+(3, 'Kepala Perpustakaan', 'kepala', 'kepala@epustaka.local', '$2y$10$Wx5VGy0bteDGrzPWRNRaK./eQ9//GhyuqXk15EAVdEx5ymoSgyxx.', 'kepala', 'teacher4.png', 'aktif');
 
 
 -- --------------------------------------------------------
