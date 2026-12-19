@@ -1,3 +1,4 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 
                     <!-- Advanced Tables -->
                     <div class="panel panel-default">
@@ -22,7 +23,7 @@
                                             <th>Level</th>
                                             <th>Status</th>
                                             <th>Foto</th>
-											
+                                            <th>Aksi</th>
 											
                                         </tr>
                                     </thead>
@@ -43,9 +44,18 @@
                                             <td><?php echo e($data['username']) ?></td>
 											<td><?php echo e($data['nama']) ?></td>
 											<td><?php echo e($data['level']) ?></td>
-											<td><?php echo e($data['status']) ?></td>
+											<td>
+												<span class="label <?= ($data['status'] ?? 'aktif') === 'aktif' ? 'label-success' : 'label-danger' ?>">
+													<?php echo e($data['status'] ?? 'aktif') ?>
+												</span>
+											</td>
 											<td><img src="img/<?php echo e($data['foto']) ?>"width="50" height="50" alt=""> </td>
-										
+											<td>
+												<a href="?page=pengguna&aksi=ubahpengguna&id=<?php echo (int) $data['id'] ?>" class="btn btn-success btn-sm">Ubah / Status</a>
+												<?php if ((int) $data['id'] !== (int) $user_id): ?>
+												<a onclick="return confirm('Apakah anda yakin akan menghapus pengguna ini?')" href="?page=pengguna&aksi=hapuspengguna&id=<?php echo (int) $data['id'] ?>" class="btn btn-danger btn-sm">Hapus</a>
+												<?php endif; ?>
+											</td>
 											
                                         </tr>
 									<?php }?>

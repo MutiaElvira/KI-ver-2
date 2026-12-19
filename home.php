@@ -1,4 +1,5 @@
 <?php
+if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); }
 $q = fn($sql) => $koneksi->query($sql)->fetch_row()[0];
 
 $judul_buku   = (int) $q("SELECT COUNT(*) FROM tb_buku");
@@ -52,11 +53,13 @@ $sapaan = $jam < 11 ? 'Selamat pagi' : ($jam < 15 ? 'Selamat siang' : ($jam < 18
 			<?php endif; ?>
 		</p>
 	</div>
+	<?php if (!$is_kepala): ?>
 	<div class="hero-actions">
 		<a href="?page=transaksi&aksi=tambahtransaksi" class="btn btn-primary"><i class="fa fa-plus"></i> Catat Peminjaman</a>
 		<a href="?page=buku&aksi=tambah" class="btn btn-default"><i class="fa fa-book"></i> Tambah Buku</a>
 		<a href="?page=anggota&aksi=tambahanggota" class="btn btn-default"><i class="fa fa-user-plus"></i> Anggota Baru</a>
 	</div>
+	<?php endif; ?>
 </div>
 
 <div class="row stat-row">

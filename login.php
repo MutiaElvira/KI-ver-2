@@ -3,7 +3,7 @@ require_once "function.php";
 start_secure_session();
 request_log();
 
-if (!empty($_SESSION['admin']) || !empty($_SESSION['petugas'])) {
+if (!empty($_SESSION['admin']) || !empty($_SESSION['petugas']) || !empty($_SESSION['kepala'])) {
     header("Location: " . (!empty($_SESSION['screen_locked']) ? "lock.php" : "index.php"));
     exit;
 }
@@ -59,10 +59,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($error === "" && $data && password_verify($password, $data['password'])) {
+        if (!is_within_work_hours($data['level'])) {
+            $level = $data['level'];
+            $description = "Login ditolak: di luar jam kerja petugas (06:00-23:00 WIB) untuk " . $username_input;
+            $log_stmt = $koneksi->prepare("
+                INSERT INTO tb_audit_log
+                    (user_id, user_level, action, description, ip_address, user_agent, url, referrer, status)
+                VALUES (?, ?, 'WORK_HOURS_DENIED', ?, ?, ?, ?, ?, 'DENIED')
+            ");
+            $log_stmt->bind_param("issssss", $account_id, $level, $description, $ip_address, $user_agent, $request_uri, $referrer);
+            $log_stmt->execute();
+            include __DIR__ . '/waktukerja.php';
+            exit;
+        }
+
         session_regenerate_id(true);
         $_SESSION['admin'] = null;
         $_SESSION['petugas'] = null;
-        $_SESSION[$data['level'] === 'admin' ? 'admin' : 'petugas'] = (int) $data['id'];
+        $_SESSION['kepala'] = null;
+        $role_key = in_array($data['level'], ['admin', 'petugas', 'kepala'], true) ? $data['level'] : 'petugas';
+        $_SESSION[$role_key] = (int) $data['id'];
         $_SESSION['last_activity'] = time();
 
         $level = $data['level'];
@@ -179,7 +195,7 @@ $jumlah_anggota = (int) $koneksi->query("SELECT COUNT(*) FROM tb_anggota")->fetc
             </div>
 
             <button type="submit" class="btn-ep">Masuk <i class="fa fa-arrow-right"></i></button>
-            <p class="hint">Hak akses (admin/petugas) dikenali otomatis dari akun Anda.</p>
+            <p class="hint">Hak akses (admin/petugas/kepala) dikenali otomatis dari akun Anda.</p>
         </form>
     </section>
 </main>

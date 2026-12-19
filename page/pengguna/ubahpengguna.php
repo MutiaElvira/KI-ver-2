@@ -1,3 +1,4 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 
 
 <?php
@@ -57,16 +58,10 @@
 							<label for="">Level</label>
 							 <div class="form-group">
                                <div class="form-line">
-                                    <select name="level" class="form-control show-tick">
-								
-										<option value="ks" <?php if ($level=='ks') {echo "selected"; } ?>>Super Admin</option>
+                                    <select name="level" class="form-control show-tick" required>
 										<option value="admin" <?php if ($level=='admin') {echo "selected"; } ?>>Administrator</option>
 										<option value="petugas" <?php if ($level=='petugas') {echo "selected"; } ?>>Petugas</option>
-                               
-										<select name="level" class="form-control" required>
-							
-						</select>
-                     
+										<option value="kepala" <?php if ($level=='kepala') {echo "selected"; } ?>>Kepala Perpustakaan</option>
                                     </select>
                             </div>
 							</div>
@@ -107,9 +102,9 @@
 							
 							if (isset($_POST['simpan'])) {
 								
-								$username= $_POST['username'];
-								$nama= $_POST['nama'];
-								$level= $_POST['level'];
+								$username= trim($raw_post['username'] ?? $_POST['username']);
+								$nama= trim($raw_post['nama'] ?? $_POST['nama']);
+								$level= in_array($_POST['level'], ['admin', 'petugas', 'kepala'], true) ? $_POST['level'] : 'petugas';
 								$status= $_POST['status'] === 'nonaktif' ? 'nonaktif' : 'aktif';
 								
 								$foto= $_FILES['foto']['name'];
@@ -146,6 +141,7 @@
 								$sql->execute();
 								
 								if ($sql) {
+									audit_log('UPDATE', 'Ubah data/status akun pengguna ID ' . $id . ' (@' . $username . ', level: ' . $level . ', status: ' . $status . ')', 'SUCCESS', $koneksi);
 									?>
 									
 										<script type="text/javascript">

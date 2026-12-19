@@ -1,3 +1,4 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 <?php 
 
 $tanggal_pinjam = date("Y-m-d");

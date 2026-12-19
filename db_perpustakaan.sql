@@ -161,19 +161,20 @@ CREATE TABLE `tb_pengguna` (
   `username` varchar(50) NOT NULL,
   `email` varchar(100) NOT NULL,
   `password` varchar(255) NOT NULL,
-  `level` enum('admin','petugas') NOT NULL,
+  `level` enum('admin','petugas','kepala') NOT NULL,
   `foto` varchar(255) NOT NULL DEFAULT 'user_default.png',
   `status` enum('aktif','nonaktif') NOT NULL DEFAULT 'aktif'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- Dumping data untuk tabel `tb_pengguna`
--- Login awal: admin / admin123, petugas / petugas123 (segera ganti setelah instalasi)
+-- Login awal: admin / admin123, petugas / petugas123, kepala / kepala123 (segera ganti setelah instalasi)
 --
 
 INSERT INTO `tb_pengguna` (`id`, `nama`, `username`, `email`, `password`, `level`, `foto`, `status`) VALUES
 (1, 'Administrator', 'admin', 'admin@epustaka.local', '$2y$10$ijb68SuYYprHMYGaY1yuZuhkFj4pLScqe3XfWr8/RhlEfZvtlejbS', 'admin', 'teacher4.png', 'aktif'),
-(2, 'Petugas', 'petugas', 'petugas@epustaka.local', '$2y$10$zkT4r5giIW2hciSAGdcRcO07gsCdmXS.uR0ikFJWLklnuY/k4iANS', 'petugas', 'teacher4.png', 'aktif');
+(2, 'Petugas', 'petugas', 'petugas@epustaka.local', '$2y$10$zkT4r5giIW2hciSAGdcRcO07gsCdmXS.uR0ikFJWLklnuY/k4iANS', 'petugas', 'teacher4.png', 'aktif'),
+(3, 'Kepala Perpustakaan', 'kepala', 'kepala@epustaka.local', '$2y$10$ijb68SuYYprHMYGaY1yuZuhkFj4pLScqe3XfWr8/RhlEfZvtlejbS', 'kepala', 'teacher4.png', 'aktif');
 
 
 -- --------------------------------------------------------

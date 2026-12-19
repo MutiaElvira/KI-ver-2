@@ -1,3 +1,4 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 
 
     
@@ -110,23 +111,24 @@
 							
 							if (isset($_POST['simpan'])) {
 							
-								$judul= $_POST['judul'];
-								$pengarang= $_POST['pengarang'];
-								$penerbit= $_POST['penerbit'];
-								$tahun= $_POST['tahun'];
-								$isbn= $_POST['isbn'];
-								$jumlah= $_POST['jumlah'];
-								$lokasi= $_POST['lokasi'];
-								$pecah_lokasi = explode(".", $lokasi);
-							
-								$id = $pecah_lokasi[0];
-								$lokasi = $pecah_lokasi[1];
+								$judul= $raw_post['judul'] ?? $_POST['judul'];
+								$pengarang= $raw_post['pengarang'] ?? $_POST['pengarang'];
+								$penerbit= $raw_post['penerbit'] ?? $_POST['penerbit'];
+								$tahun= $raw_post['tahun'] ?? $_POST['tahun'];
+								$isbn= $raw_post['isbn'] ?? $_POST['isbn'];
+								$jumlah= (int) ($raw_post['jumlah'] ?? $_POST['jumlah']);
+								$lokasi_raw= $raw_post['lokasi'] ?? $_POST['lokasi'];
+								$pecah_lokasi = explode(".", $lokasi_raw);
+								$lokasi = $pecah_lokasi[1] ?? $lokasi_raw;
+								$tanggal= $raw_post['tanggal'] ?? $_POST['tanggal'];
 								
-								$tanggal= $_POST['tanggal'];
-								
-								$sql = $koneksi->query("insert into tb_buku (judul, pengarang, penerbit, tahun_terbit, isbn, jumlah_buku, lokasi, tanggal_input) values('$judul','$pengarang','$penerbit','$tahun','$isbn','$jumlah','$lokasi','$tanggal')");
+								$stmt = $koneksi->prepare("INSERT INTO tb_buku (judul, pengarang, penerbit, tahun_terbit, isbn, jumlah_buku, lokasi, tanggal_input) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+								$stmt->bind_param("sssssiss", $judul, $pengarang, $penerbit, $tahun, $isbn, $jumlah, $lokasi, $tanggal);
+								$sql = $stmt->execute();
+								$stmt->close();
 								
 								if ($sql) {
+									audit_log('CREATE', 'Tambah buku: ' . $judul . ' (stok: ' . $jumlah . ')', 'SUCCESS', $koneksi);
 									?>
 									
 										<script type="text/javascript">

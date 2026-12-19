@@ -1,3 +1,4 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 <div class="panel panel-default">
     <div class="panel-heading">
         Tambah Pengguna Baru
@@ -46,6 +47,7 @@
                                     <option value="">-- Pilih Level --</option>
                                     <option value="admin">Admin</option>
                                     <option value="petugas">Petugas</option>
+                                    <option value="kepala">Kepala Perpustakaan</option>
                                 </select>
                             </div>
                         </div>
@@ -67,7 +69,7 @@
                         $username = trim($raw_post['username']);
                         $nama     = $raw_post['nama'];
                         $password = $_POST['password'];
-                        $level    = $_POST['level'] === 'admin' ? 'admin' : 'petugas';
+                        $level    = in_array($_POST['level'], ['admin', 'petugas', 'kepala'], true) ? $_POST['level'] : 'petugas';
                         // email wajib unik di tabel; username biasa diberi email lokal
                         $email    = filter_var($username, FILTER_VALIDATE_EMAIL) ? $username : $username . '@epustaka.local';
                         
@@ -100,6 +102,7 @@
                                     
                                     try { $ok = $stmt->execute(); } catch (mysqli_sql_exception $ex) { $ok = false; }
                                     if ($ok) {
+                                        audit_log('CREATE', 'Tambah pengguna baru: @' . $username . ' (' . $level . ')', 'SUCCESS', $koneksi);
                                         echo "<script>
                                                 alert('Data Berhasil Disimpan!');
                                                 window.location.href='?page=pengguna';

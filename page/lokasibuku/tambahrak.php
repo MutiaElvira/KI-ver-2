@@ -1,3 +1,4 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 
 
     
@@ -38,12 +39,14 @@
 							
 							if (isset($_POST['simpan'])) {
 								
-								$lokasi= $_POST['lokasi'];
-							
-								
-								$sql = $koneksi->query("insert into tb_lokasibuku (lokasi) values('$lokasi')");
+								$lokasi= trim($raw_post['lokasi'] ?? $_POST['lokasi']);
+								$stmt = $koneksi->prepare("INSERT INTO tb_lokasibuku (lokasi) VALUES (?)");
+								$stmt->bind_param("s", $lokasi);
+								$sql = $stmt->execute();
+								$stmt->close();
 								
 								if ($sql) {
+									audit_log('CREATE', 'Tambah lokasi rak: ' . $lokasi, 'SUCCESS', $koneksi);
 									?>
 									
 										<script type="text/javascript">

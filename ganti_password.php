@@ -1,7 +1,8 @@
 <?php
 require_once "function.php";
 start_secure_session();
-$user_id = (int) ($_SESSION['admin'] ?? $_SESSION['petugas'] ?? 0);
+request_log();
+$user_id = current_user_id();
 if (!$user_id) {
     header("Location: login.php");
     exit;

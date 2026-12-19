@@ -1,12 +1,16 @@
 <?php
+define('EPUSTAKA_APP', true);
 include "function.php";
 start_secure_session();
 require_login();
 request_log();
 ensure_a5_tables(db_connect());
 
-$user_id = $_SESSION['admin'] ?? $_SESSION['petugas'] ?? null;
-$is_admin = !empty($_SESSION['admin']);
+$user_id = current_user_id();
+$user_level = current_user_level();
+$is_admin = $user_level === 'admin';
+$is_petugas = $user_level === 'petugas';
+$is_kepala = $user_level === 'kepala';
 
 $koneksi = db_connect();
 
@@ -19,27 +23,32 @@ foreach (['_GET', '_POST'] as $src) {
 	}
 }
 
-$user = $koneksi->query("select * from tb_pengguna where id=" . (int) $user_id)->fetch_assoc();
+$u_stmt = $koneksi->prepare("SELECT * FROM tb_pengguna WHERE id=? LIMIT 1");
+$u_stmt->bind_param("i", $user_id);
+$u_stmt->execute();
+$user = $u_stmt->get_result()->fetch_assoc();
+$u_stmt->close();
 if (!$user) { session_destroy(); header("location:login.php"); exit; }
 
-// page => [judul, ikon, [aksi => file], khusus admin]
+// page => [judul, ikon, [aksi => file], [role yang diizinkan]]
 $routes = [
-	'home'                     => ['Dashboard', 'fa-compass', ['' => 'home.php'], false],
-	'buku'                     => ['Koleksi Buku', 'fa-book', ['' => 'page/buku/buku.php', 'tambah' => 'page/buku/tambah.php', 'ubah' => 'page/buku/ubah.php', 'hapus' => 'page/buku/hapus.php'], false],
-	'anggota'                  => ['Anggota', 'fa-users', ['' => 'page/anggota/anggota.php', 'tambahanggota' => 'page/anggota/tambahanggota.php', 'ubahanggota' => 'page/anggota/ubahanggota.php', 'hapusanggota' => 'page/anggota/hapusanggota.php'], false],
-	'lokasibuku'               => ['Lokasi Rak', 'fa-map-signs', ['' => 'page/lokasibuku/rak.php', 'tambahrak' => 'page/lokasibuku/tambahrak.php'], false],
-	'denda'                    => ['Tarif Denda', 'fa-money', ['' => 'page/denda/denda.php', 'ubah' => 'page/denda/ubah.php'], false],
-	'transaksi'                => ['Peminjaman', 'fa-exchange', ['' => 'page/transaksi/transaksi.php', 'tambahtransaksi' => 'page/transaksi/tambahtransaksi.php', 'kembali' => 'page/transaksi/kembali.php', 'perpanjang' => 'page/transaksi/perpanjang.php', 'hilang' => 'page/transaksi/kembalibukuhilang.php'], false],
-	'transaksi_kembali'        => ['Pengembalian', 'fa-undo', ['' => 'page/transaksi/kembalibuku.php'], false],
-	'transaksi_hilang'         => ['Buku Hilang', 'fa-question-circle', ['' => 'page/transaksi/bukuhilang.php', 'gantirugi' => 'page/transaksi/gantirugi.php'], false],
-	'transaksi_gantirugi'      => ['Ganti Rugi', 'fa-handshake-o', ['' => 'page/transaksi/gantirugibuku.php'], false],
-	'pengguna'                 => ['Pengguna', 'fa-id-badge', ['' => 'page/pengguna/pengguna2.php', 'tambahpengguna' => 'page/pengguna/tambahpengguna2.php', 'ubahpengguna' => 'page/pengguna/ubahpengguna.php', 'hapuspengguna' => 'page/pengguna/hapuspengguna.php'], true],
-	'laporan_buku'             => ['Laporan Buku', 'fa-file-text-o', ['' => 'page/laporan/laporan_buku.php'], true],
-	'laporan_anggota'          => ['Laporan Anggota', 'fa-file-text-o', ['' => 'page/laporan/laporan_anggota.php'], true],
-	'laporan_transaksi'        => ['Laporan Peminjaman', 'fa-file-text-o', ['' => 'page/laporan/laporan_transaksi.php'], true],
-	'laporan_transaksikembali' => ['Laporan Pengembalian', 'fa-file-text-o', ['' => 'page/laporan/laporan_transaksikembali.php'], true],
-	'laporan_bukuhilang'       => ['Laporan Buku Hilang', 'fa-file-text-o', ['' => 'page/laporan/laporan_bukuhilang.php'], true],
-	'laporan_gantirugibuku'    => ['Laporan Ganti Rugi', 'fa-file-text-o', ['' => 'page/laporan/laporan_gantirugibuku.php'], true],
+	'home'                     => ['Dashboard', 'fa-compass', ['' => 'home.php'], ['admin', 'petugas', 'kepala']],
+	'buku'                     => ['Koleksi Buku', 'fa-book', ['' => 'page/buku/buku.php', 'tambah' => 'page/buku/tambah.php', 'ubah' => 'page/buku/ubah.php', 'hapus' => 'page/buku/hapus.php'], ['admin', 'petugas']],
+	'anggota'                  => ['Anggota', 'fa-users', ['' => 'page/anggota/anggota.php', 'tambahanggota' => 'page/anggota/tambahanggota.php', 'ubahanggota' => 'page/anggota/ubahanggota.php', 'hapusanggota' => 'page/anggota/hapusanggota.php'], ['admin', 'petugas']],
+	'lokasibuku'               => ['Lokasi Rak', 'fa-map-signs', ['' => 'page/lokasibuku/rak.php', 'tambahrak' => 'page/lokasibuku/tambahrak.php'], ['admin', 'petugas']],
+	'denda'                    => ['Tarif Denda', 'fa-money', ['' => 'page/denda/denda.php', 'ubah' => 'page/denda/ubah.php'], ['admin', 'petugas']],
+	'transaksi'                => ['Peminjaman', 'fa-exchange', ['' => 'page/transaksi/transaksi.php', 'tambahtransaksi' => 'page/transaksi/tambahtransaksi.php', 'kembali' => 'page/transaksi/kembali.php', 'perpanjang' => 'page/transaksi/perpanjang.php', 'hilang' => 'page/transaksi/kembalibukuhilang.php'], ['admin', 'petugas']],
+	'transaksi_kembali'        => ['Pengembalian', 'fa-undo', ['' => 'page/transaksi/kembalibuku.php'], ['admin', 'petugas']],
+	'transaksi_hilang'         => ['Buku Hilang', 'fa-question-circle', ['' => 'page/transaksi/bukuhilang.php', 'gantirugi' => 'page/transaksi/gantirugi.php'], ['admin', 'petugas']],
+	'transaksi_gantirugi'      => ['Ganti Rugi', 'fa-handshake-o', ['' => 'page/transaksi/gantirugibuku.php'], ['admin', 'petugas']],
+	'pengguna'                 => ['Pengguna', 'fa-id-badge', ['' => 'page/pengguna/pengguna2.php', 'tambahpengguna' => 'page/pengguna/tambahpengguna2.php', 'ubahpengguna' => 'page/pengguna/ubahpengguna.php', 'hapuspengguna' => 'page/pengguna/hapuspengguna.php'], ['admin']],
+	'audit_log'                => ['Audit Log', 'fa-shield', ['' => 'page/log/audit_log.php'], ['admin']],
+	'laporan_buku'             => ['Laporan Buku', 'fa-file-text-o', ['' => 'page/laporan/laporan_buku.php'], ['admin', 'kepala']],
+	'laporan_anggota'          => ['Laporan Anggota', 'fa-file-text-o', ['' => 'page/laporan/laporan_anggota.php'], ['admin', 'kepala']],
+	'laporan_transaksi'        => ['Laporan Peminjaman', 'fa-file-text-o', ['' => 'page/laporan/laporan_transaksi.php'], ['admin', 'kepala']],
+	'laporan_transaksikembali' => ['Laporan Pengembalian', 'fa-file-text-o', ['' => 'page/laporan/laporan_transaksikembali.php'], ['admin', 'kepala']],
+	'laporan_bukuhilang'       => ['Laporan Buku Hilang', 'fa-file-text-o', ['' => 'page/laporan/laporan_bukuhilang.php'], ['admin', 'kepala']],
+	'laporan_gantirugibuku'    => ['Laporan Ganti Rugi', 'fa-file-text-o', ['' => 'page/laporan/laporan_gantirugibuku.php'], ['admin', 'kepala']],
 ];
 
 $page = $_GET['page'] ?? '';
@@ -47,8 +56,8 @@ $aksi = $_GET['aksi'] ?? '';
 if ($page === '') $page = 'home';
 $route = $routes[$page] ?? null;
 $file = $route[2][$aksi] ?? null;
-if ($route && $route[3] && !$is_admin) {
-	audit_log('ACCESS_DENIED', 'Pelanggaran akses URL lintas role: page=' . $page, 'DENIED', $koneksi);
+if ($route && !in_array($user_level, $route[3], true)) {
+	audit_log('ACCESS_DENIED', 'Pelanggaran akses URL lintas role (' . $user_level . '): page=' . $page, 'DENIED', $koneksi);
 	include "403.php";
 	exit;
 }
@@ -134,13 +143,14 @@ function menu($page, $routes, $aktif) {
         <?php endif; ?>
         <div class="info">
           <p><?= e($user['nama']) ?></p>
-          <span class="role-badge"><?= $is_admin ? 'Administrator' : 'Petugas' ?></span>
+          <span class="role-badge"><?= $is_admin ? 'Administrator' : ($is_kepala ? 'Kepala Perpustakaan' : 'Petugas') ?></span>
         </div>
       </div>
 
       <ul class="sidebar-menu" data-widget="tree">
         <?= menu('home', $routes, $page) ?>
 
+        <?php if ($is_admin || $is_petugas): ?>
         <li class="header">Katalog</li>
         <?= menu('buku', $routes, $page) ?>
         <?= menu('anggota', $routes, $page) ?>
@@ -152,10 +162,14 @@ function menu($page, $routes, $aktif) {
         <?= menu('transaksi_kembali', $routes, $page) ?>
         <?= menu('transaksi_hilang', $routes, $page) ?>
         <?= menu('transaksi_gantirugi', $routes, $page) ?>
+        <?php endif; ?>
 
+        <?php if ($is_admin || $is_kepala): ?>
+        <li class="header"><?= $is_admin ? 'Administrasi' : 'Laporan &amp; Evaluasi' ?></li>
         <?php if ($is_admin): ?>
-        <li class="header">Administrasi</li>
-        <?= menu('pengguna', $routes, $page) ?>
+          <?= menu('pengguna', $routes, $page) ?>
+          <?= menu('audit_log', $routes, $page) ?>
+        <?php endif; ?>
         <li class="treeview<?= strpos($page, 'laporan_') === 0 ? ' active menu-open' : '' ?>">
           <a href="#"><i class="fa fa-bar-chart"></i> <span>Laporan</span>
             <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>

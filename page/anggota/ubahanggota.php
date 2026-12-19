@@ -1,3 +1,4 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 <?php
 // Pastikan koneksi database ada
 if (!isset($koneksi)) {
@@ -10,17 +11,18 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 }
 
 // Ambil NIS lama untuk referensi update
-$nis_lama = $_GET['id'];
-
-// Ambil data anggota berdasarkan NIS
-$sql = $koneksi->query("SELECT * FROM tb_anggota WHERE nis = '$nis_lama'");
-
-if (!$sql) {
-    die("Query error: " . $koneksi->error);
+$nis_lama = filter_var($_GET['id'], FILTER_VALIDATE_INT);
+if ($nis_lama === false) {
+    include "404.php";
+    return;
 }
 
-// Fetch data anggota
-$tampil = $sql->fetch_assoc();
+// Ambil data anggota berdasarkan NIS
+$stmt = $koneksi->prepare("SELECT * FROM tb_anggota WHERE nis = ?");
+$stmt->bind_param("i", $nis_lama);
+$stmt->execute();
+$tampil = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
 if (!$tampil) {
     die("Data tidak ditemukan di database!");
@@ -95,20 +97,20 @@ $kelas = isset($tampil['kelas']) ? $tampil['kelas'] : '';
 
                     <?php
                     if (isset($_POST['simpan'])) {
-                        $nis_baru = $_POST['nis'];
-                        $nama = $_POST['nama'];
-                        $tempat_lahir = $_POST['tempat_lahir'];
-                        $tanggal_lahir = $_POST['tanggal_lahir'];
-                        $jenis_kelamin = $_POST['jenis_kelamin'];
-                        $kelas = $_POST['kelas'];
+                        $nis_baru = (int) ($raw_post['nis'] ?? $_POST['nis']);
+                        $nama = trim($raw_post['nama'] ?? $_POST['nama']);
+                        $tempat_lahir = trim($raw_post['tempat_lahir'] ?? $_POST['tempat_lahir']);
+                        $tanggal_lahir = $raw_post['tanggal_lahir'] ?? $_POST['tanggal_lahir'];
+                        $jenis_kelamin = ($raw_post['jenis_kelamin'] ?? $_POST['jenis_kelamin']) === 'Perempuan' ? 'Perempuan' : 'Laki-laki';
+                        $kelas = trim($raw_post['kelas'] ?? $_POST['kelas']);
 
-                        // Perbaiki query update: gunakan NIS lama dalam kondisi WHERE
-                        $sql2 = $koneksi->query("UPDATE tb_anggota 
-                                                 SET nis='$nis_baru', nama='$nama', tempat_lahir='$tempat_lahir', 
-                                                     tanggal_lahir='$tanggal_lahir', jenis_kelamin='$jenis_kelamin', kelas='$kelas' 
-                                                 WHERE nis = '$nis_lama'");
+                        $stmt2 = $koneksi->prepare("UPDATE tb_anggota SET nis=?, nama=?, tempat_lahir=?, tanggal_lahir=?, jenis_kelamin=?, kelas=? WHERE nis=?");
+                        $stmt2->bind_param("isssssi", $nis_baru, $nama, $tempat_lahir, $tanggal_lahir, $jenis_kelamin, $kelas, $nis_lama);
+                        $sql2 = $stmt2->execute();
+                        $stmt2->close();
 
                         if ($sql2) {
+                            audit_log('UPDATE', 'Ubah anggota NIS ' . $nis_lama . ' -> ' . $nis_baru . ' (' . $nama . ')', 'SUCCESS', $koneksi);
                             echo '<script type="text/javascript">
                                     alert("Data Berhasil Diubah");
                                     window.location.href = "?page=anggota";

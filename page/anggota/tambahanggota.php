@@ -1,3 +1,4 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 
 
     
@@ -95,17 +96,20 @@
 							
 							if (isset($_POST['simpan'])) {
 								
-								$nis= $_POST['nis'];
-								$nama= $_POST['nama'];
-								$tempat_lahir= $_POST['tempat_lahir'];
-								$tanggal_lahir= $_POST['tanggal_lahir'];
-								$jenis_kelamin= $_POST['jenis_kelamin'];
-								$kelas= $_POST['kelas'];
+								$nis= (int) ($raw_post['nis'] ?? $_POST['nis']);
+								$nama= trim($raw_post['nama'] ?? $_POST['nama']);
+								$tempat_lahir= trim($raw_post['tempat_lahir'] ?? $_POST['tempat_lahir']);
+								$tanggal_lahir= $raw_post['tanggal_lahir'] ?? $_POST['tanggal_lahir'];
+								$jenis_kelamin= ($raw_post['jenis_kelamin'] ?? $_POST['jenis_kelamin']) === 'Perempuan' ? 'Perempuan' : 'Laki-laki';
+								$kelas= trim($raw_post['kelas'] ?? $_POST['kelas']);
 								
-								
-								$sql = $koneksi->query("insert into tb_anggota (nis, nama, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas) values('$nis','$nama','$tempat_lahir','$tanggal_lahir','$jenis_kelamin','$kelas')");
+								$stmt = $koneksi->prepare("INSERT INTO tb_anggota (nis, nama, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas) VALUES (?, ?, ?, ?, ?, ?)");
+								$stmt->bind_param("isssss", $nis, $nama, $tempat_lahir, $tanggal_lahir, $jenis_kelamin, $kelas);
+								$sql = $stmt->execute();
+								$stmt->close();
 								
 								if ($sql) {
+									audit_log('CREATE', 'Tambah anggota NIS ' . $nis . ' (' . $nama . ')', 'SUCCESS', $koneksi);
 									?>
 									
 										<script type="text/javascript">

@@ -1,9 +1,15 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 
  
  <?php
- $id = $_GET['id'];
- $sql = $koneksi->query("select * from tb_denda where id = '$id'");
- $tampil = $sql->fetch_assoc();
+ $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+ if ($id === false) { include "404.php"; return; }
+ $stmt = $koneksi->prepare("SELECT * FROM tb_denda WHERE id=?");
+ $stmt->bind_param("i", $id);
+ $stmt->execute();
+ $tampil = $stmt->get_result()->fetch_assoc();
+ $stmt->close();
+ if (!$tampil) { include "404.php"; return; }
 
   $denda = $tampil['denda'];
 
@@ -43,12 +49,15 @@
 							
 							if (isset($_POST['simpan'])) {
 								
-								$denda= $_POST['denda'];
+								$denda= (string) max(0, (int) ($raw_post['denda'] ?? $_POST['denda']));
 								
-								
-								$sql2 = $koneksi->query("update tb_denda set denda='$denda' where id='$id'");
+								$stmt2 = $koneksi->prepare("UPDATE tb_denda SET denda=? WHERE id=?");
+								$stmt2->bind_param("si", $denda, $id);
+								$sql2 = $stmt2->execute();
+								$stmt2->close();
 								
 								if ($sql2) {
+									audit_log('UPDATE', 'Ubah tarif denda menjadi Rp ' . $denda . '/hari', 'SUCCESS', $koneksi);
 									?>
 									
 										<script type="text/javascript">

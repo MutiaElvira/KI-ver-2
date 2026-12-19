@@ -1,14 +1,18 @@
+﻿<?php if (!defined('EPUSTAKA_APP')) { http_response_code(403); die('Akses langsung tidak diizinkan!'); } ?>
 
  
  <?php
- $id = $_GET['id'];
- $sql = $koneksi->query("select * from tb_buku where id = '$id'");
- $tampil = $sql->fetch_assoc();
+ $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+ if ($id === false) { include "404.php"; return; }
+ $stmt = $koneksi->prepare("SELECT * FROM tb_buku WHERE id=?");
+ $stmt->bind_param("i", $id);
+ $stmt->execute();
+ $tampil = $stmt->get_result()->fetch_assoc();
+ $stmt->close();
+ if (!$tampil) { include "404.php"; return; }
 
   $lokasi = $tampil['lokasi'];
   $tahun2 = $tampil['tahun_terbit'];
- 
- 
  ?>
  
  <div class="panel panel-default">
@@ -130,22 +134,22 @@
 							
 							if (isset($_POST['simpan'])) {
 								
-								$judul= $_POST['judul'];
-								$pengarang= $_POST['pengarang'];
-								$penerbit= $_POST['penerbit'];
-								$tahun= $_POST['tahun'];
-								$isbn= $_POST['isbn'];
-								$jumlah= $_POST['jumlah'];
+								$judul= $raw_post['judul'] ?? $_POST['judul'];
+								$pengarang= $raw_post['pengarang'] ?? $_POST['pengarang'];
+								$penerbit= $raw_post['penerbit'] ?? $_POST['penerbit'];
+								$tahun= $raw_post['tahun'] ?? $_POST['tahun'];
+								$isbn= $raw_post['isbn'] ?? $_POST['isbn'];
+								$jumlah= (int) ($raw_post['jumlah'] ?? $_POST['jumlah']);
+								$lokasi= $raw_post['lokasi'] ?? $_POST['lokasi'];
+								$tanggal= $raw_post['tanggal'] ?? $_POST['tanggal'];
 								
-								$lokasi= $_POST['lokasi'];
-								
-								
-								$tanggal= $_POST['tanggal'];
-								
-								$sql2 = $koneksi->query("update tb_buku set judul='$judul', pengarang='$pengarang', penerbit='$penerbit', tahun_terbit='$tahun', isbn='$isbn', jumlah_buku='$jumlah', lokasi='$lokasi', tanggal_input='$tanggal'
-								where id='$id'");
+								$stmt2 = $koneksi->prepare("UPDATE tb_buku SET judul=?, pengarang=?, penerbit=?, tahun_terbit=?, isbn=?, jumlah_buku=?, lokasi=?, tanggal_input=? WHERE id=?");
+								$stmt2->bind_param("sssssissi", $judul, $pengarang, $penerbit, $tahun, $isbn, $jumlah, $lokasi, $tanggal, $id);
+								$sql2 = $stmt2->execute();
+								$stmt2->close();
 								
 								if ($sql2) {
+									audit_log('UPDATE', 'Ubah buku ID ' . $id . ': ' . $judul . ' (stok: ' . $jumlah . ')', 'SUCCESS', $koneksi);
 									?>
 									
 										<script type="text/javascript">

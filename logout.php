@@ -1,6 +1,7 @@
 <?php
 require_once "function.php";
 start_secure_session();
+request_log();
 $koneksi = db_connect();
 ensure_a5_tables($koneksi);
 audit_log('LOGOUT', 'Pengguna logout', 'SUCCESS', $koneksi);
